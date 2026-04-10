@@ -1,3 +1,11 @@
+.DS_Store
+.gradle/
+.kotlin/
 .omx/
 .codex/
+.idea/caches/
+.idea/deploymentTargetSelector.xml
+/build/
+/app/build/
 /docs/
+local.properties
