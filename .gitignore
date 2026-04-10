@@ -9,3 +9,14 @@
 /app/build/
 /docs/
 local.properties
+build/
+*.iml
+*.class
+*.jar
+*.log
+.idea/
+.vscode/
+Thumbs.db
+*.tmp
+*.swp
+.env*

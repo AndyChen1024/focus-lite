@@ -1,6 +1,10 @@
 package com.andychen.focus_lite.ui
 
 import androidx.lifecycle.ViewModel
+import com.andychen.focus_lite.data.history.HistoryRepository
+import com.andychen.focus_lite.model.SchulteSession
+import com.andychen.focus_lite.model.TrainingResult
+import com.andychen.focus_lite.ui.home.HomeUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,70 +16,75 @@ enum class AppDestination {
     Result,
 }
 
-sealed interface SchulteUiState {
-    data object Idle : SchulteUiState
-
-    data class Running(
-        val numbers: List<Int>,
-        val nextExpectedNumber: Int,
-        val startTimeMillis: Long,
-        val errorCount: Int,
-    ) : SchulteUiState
-
-    data class Completed(
-        val durationMillis: Long,
-        val errorCount: Int,
-    ) : SchulteUiState
-}
-
-class MainViewModel : ViewModel() {
+class MainViewModel(
+    private val historyRepository: HistoryRepository,
+    private val clock: () -> Long = { System.currentTimeMillis() },
+    private val shuffledNumbersProvider: () -> List<Int> = {
+        (1..25).shuffled(Random(clock()))
+    },
+) : ViewModel() {
     private val _currentDestination = MutableStateFlow(AppDestination.Home)
     val currentDestination: StateFlow<AppDestination> = _currentDestination.asStateFlow()
 
-    private val _schulteUiState = MutableStateFlow<SchulteUiState>(SchulteUiState.Idle)
-    val schulteUiState: StateFlow<SchulteUiState> = _schulteUiState.asStateFlow()
+    private val _homeUiState = MutableStateFlow(historyRepository.getHomeUiState())
+    val homeUiState: StateFlow<HomeUiState> = _homeUiState.asStateFlow()
 
-    private val _resultState = MutableStateFlow<SchulteUiState.Completed?>(null)
-    val resultState: StateFlow<SchulteUiState.Completed?> = _resultState.asStateFlow()
+    private val _schulteSession = MutableStateFlow(SchulteSession.idle())
+    val schulteSession: StateFlow<SchulteSession> = _schulteSession.asStateFlow()
+
+    private val _resultState = MutableStateFlow<TrainingResult?>(null)
+    val resultState: StateFlow<TrainingResult?> = _resultState.asStateFlow()
 
     fun navigateToSchulte() {
         _resultState.value = null
-        _schulteUiState.value = SchulteUiState.Running(
-            numbers = (1..25).shuffled(Random(System.currentTimeMillis())),
-            nextExpectedNumber = 1,
-            startTimeMillis = System.currentTimeMillis(),
-            errorCount = 0,
+        _schulteSession.value = SchulteSession.start(
+            numbers = shuffledNumbersProvider(),
+            startedAtMillis = clock(),
         )
         _currentDestination.value = AppDestination.Schulte
     }
 
-    fun onSchulteNumberClick(number: Int) {
-        val currentState = _schulteUiState.value as? SchulteUiState.Running ?: return
+    fun replaySchulte() {
+        navigateToSchulte()
+    }
 
-        if (number == currentState.nextExpectedNumber) {
+    fun onSchulteNumberClick(number: Int) {
+        val currentSession = _schulteSession.value
+        if (_currentDestination.value != AppDestination.Schulte || !currentSession.isRunning) {
+            return
+        }
+
+        if (number == currentSession.nextExpectedNumber) {
             if (number == 25) {
-                val completedState = SchulteUiState.Completed(
-                    durationMillis = System.currentTimeMillis() - currentState.startTimeMillis,
-                    errorCount = currentState.errorCount,
+                val completedResult = TrainingResult(
+                    completedAtMillis = clock(),
+                    durationMillis = clock() - currentSession.startedAtMillis,
+                    errorCount = currentSession.errorCount,
                 )
-                _schulteUiState.value = completedState
-                _resultState.value = completedState
+                _schulteSession.value = currentSession.complete(lastTappedNumber = number)
+                historyRepository.saveCompletedResult(completedResult)
+                _resultState.value = completedResult
+                refreshHomeState()
                 _currentDestination.value = AppDestination.Result
                 return
             }
 
-            _schulteUiState.value = currentState.copy(
-                nextExpectedNumber = currentState.nextExpectedNumber + 1,
-            )
+            _schulteSession.value = currentSession.withCorrectTap(clickedNumber = number)
             return
         }
 
-        _schulteUiState.value = currentState.copy(
-            errorCount = currentState.errorCount + 1,
-        )
+        _schulteSession.value = currentSession.withIncorrectTap(clickedNumber = number)
     }
 
     fun navigateToHome() {
+        if (_currentDestination.value == AppDestination.Schulte && _schulteSession.value.isRunning) {
+            _schulteSession.value = _schulteSession.value.abandon()
+        }
+        refreshHomeState()
         _currentDestination.value = AppDestination.Home
+    }
+
+    private fun refreshHomeState() {
+        _homeUiState.value = historyRepository.getHomeUiState()
     }
 }

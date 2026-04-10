@@ -249,3 +249,10 @@ Not-tested: <known gaps in verification>
 - The current old guidance was intentionally replaced because it was too OMX-centric and not product-accurate.
 - If future product direction changes, update this file only after first updating the actual product source of truth.
 - If a future phase explicitly introduces AI features, update both the product spec and this contract before implementing them.
+
+## Active Technologies
+- Kotlin 2.2.10 + Java 11 + AndroidX Activity Compose, Lifecycle Runtime KTX, Compose BOM, Material 3；当前阶段不新增运行时依赖 (002-focus-training-mvp)
+- Android 本地 `SharedPreferences` 持久化最近 7 条舒尔特训练结果，由仓储层统一读写 (002-focus-training-mvp)
+
+## Recent Changes
+- 002-focus-training-mvp: Added Kotlin 2.2.10 + Java 11 + AndroidX Activity Compose, Lifecycle Runtime KTX, Compose BOM, Material 3；当前阶段不新增运行时依赖
