@@ -25,14 +25,19 @@ class MainViewModelTrainingTest {
 
     @Test
     fun `complete session records result and navigates to result screen`() {
-        var now = 1_000L
-        val viewModel = createViewModel(clock = { now })
+        var wallNow = 1_000L
+        var elapsedNow = 5_000L
+        val viewModel = createViewModel(
+            wallClock = { wallNow },
+            elapsedRealtimeClock = { elapsedNow },
+        )
 
         viewModel.navigateToSchulte()
         for (number in 1..24) {
             viewModel.onSchulteNumberClick(number)
         }
-        now = 3_500L
+        wallNow = 3_500L
+        elapsedNow = 7_500L
 
         viewModel.onSchulteNumberClick(25)
 
@@ -43,12 +48,36 @@ class MainViewModelTrainingTest {
         assertEquals(1, viewModel.homeUiState.value.recentResults.size)
     }
 
+    @Test
+    fun `complete session uses elapsed realtime when wall clock jumps`() {
+        var wallNow = 1_000L
+        var elapsedNow = 10_000L
+        val viewModel = createViewModel(
+            wallClock = { wallNow },
+            elapsedRealtimeClock = { elapsedNow },
+        )
+
+        viewModel.navigateToSchulte()
+        for (number in 1..24) {
+            viewModel.onSchulteNumberClick(number)
+        }
+        wallNow = 20_001_000L
+        elapsedNow = 12_500L
+
+        viewModel.onSchulteNumberClick(25)
+
+        assertEquals(2_500L, viewModel.resultState.value?.durationMillis)
+        assertEquals(20_001_000L, viewModel.resultState.value?.completedAtMillis)
+    }
+
     private fun createViewModel(
-        clock: () -> Long = { 1_000L },
+        wallClock: () -> Long = { 1_000L },
+        elapsedRealtimeClock: () -> Long = { 1_000L },
     ): MainViewModel {
         return MainViewModel(
             historyRepository = HistoryRepository(FakeHistoryDataSource()),
-            clock = clock,
+            wallClock = wallClock,
+            elapsedRealtimeClock = elapsedRealtimeClock,
             shuffledNumbersProvider = { (1..25).toList() },
         )
     }

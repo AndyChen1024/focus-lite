@@ -5,6 +5,7 @@ import com.andychen.focus_lite.data.history.HistoryRepository
 import com.andychen.focus_lite.model.SchulteSession
 import com.andychen.focus_lite.model.TrainingResult
 import com.andychen.focus_lite.ui.home.HomeUiState
+import android.os.SystemClock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,9 +19,10 @@ enum class AppDestination {
 
 class MainViewModel(
     private val historyRepository: HistoryRepository,
-    private val clock: () -> Long = { System.currentTimeMillis() },
+    private val wallClock: () -> Long = { System.currentTimeMillis() },
+    private val elapsedRealtimeClock: () -> Long = { SystemClock.elapsedRealtime() },
     private val shuffledNumbersProvider: () -> List<Int> = {
-        (1..25).shuffled(Random(clock()))
+        (1..25).shuffled(Random(wallClock()))
     },
 ) : ViewModel() {
     private val _currentDestination = MutableStateFlow(AppDestination.Home)
@@ -39,7 +41,7 @@ class MainViewModel(
         _resultState.value = null
         _schulteSession.value = SchulteSession.start(
             numbers = shuffledNumbersProvider(),
-            startedAtMillis = clock(),
+            startedAtMillis = elapsedRealtimeClock(),
         )
         _currentDestination.value = AppDestination.Schulte
     }
@@ -57,8 +59,8 @@ class MainViewModel(
         if (number == currentSession.nextExpectedNumber) {
             if (number == 25) {
                 val completedResult = TrainingResult(
-                    completedAtMillis = clock(),
-                    durationMillis = clock() - currentSession.startedAtMillis,
+                    completedAtMillis = wallClock(),
+                    durationMillis = elapsedRealtimeClock() - currentSession.startedAtMillis,
                     errorCount = currentSession.errorCount,
                 )
                 _schulteSession.value = currentSession.complete(lastTappedNumber = number)

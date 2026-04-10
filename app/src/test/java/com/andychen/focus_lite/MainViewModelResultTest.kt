@@ -26,13 +26,18 @@ class MainViewModelResultTest {
 
     @Test
     fun `replay from result starts a fresh session and clears previous result`() {
-        var now = 1_000L
-        val viewModel = createViewModel(clock = { now })
+        var wallNow = 1_000L
+        var elapsedNow = 1_000L
+        val viewModel = createViewModel(
+            wallClock = { wallNow },
+            elapsedRealtimeClock = { elapsedNow },
+        )
         viewModel.navigateToSchulte()
         for (number in 1..24) {
             viewModel.onSchulteNumberClick(number)
         }
-        now = 2_000L
+        wallNow = 2_000L
+        elapsedNow = 2_000L
         viewModel.onSchulteNumberClick(25)
 
         viewModel.replaySchulte()
@@ -44,11 +49,13 @@ class MainViewModelResultTest {
     }
 
     private fun createViewModel(
-        clock: () -> Long = { 1_000L },
+        wallClock: () -> Long = { 1_000L },
+        elapsedRealtimeClock: () -> Long = { 1_000L },
     ): MainViewModel {
         return MainViewModel(
             historyRepository = HistoryRepository(FakeResultHistoryDataSource()),
-            clock = clock,
+            wallClock = wallClock,
+            elapsedRealtimeClock = elapsedRealtimeClock,
             shuffledNumbersProvider = { (1..25).toList() },
         )
     }

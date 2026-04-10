@@ -21,7 +21,8 @@ class MainViewModelHistoryTest {
             historyRepository = HistoryRepository(
                 SeededHistoryDataSource(listOf(seededResult)),
             ),
-            clock = { 10_000L },
+            wallClock = { 10_000L },
+            elapsedRealtimeClock = { 10_000L },
             shuffledNumbersProvider = { (1..25).toList() },
         )
 
@@ -34,7 +35,8 @@ class MainViewModelHistoryTest {
         val dataSource = SeededHistoryDataSource()
         val viewModel = MainViewModel(
             historyRepository = HistoryRepository(dataSource),
-            clock = { 1_000L },
+            wallClock = { 1_000L },
+            elapsedRealtimeClock = { 1_000L },
             shuffledNumbersProvider = { (1..25).toList() },
         )
         viewModel.navigateToSchulte()

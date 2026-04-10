@@ -15,13 +15,13 @@ class SharedPrefsHistoryDataSource(
             buildList {
                 for (index in 0 until array.length()) {
                     val item = array.getJSONObject(index)
-                    add(
+                    runCatching {
                         TrainingResult(
                             completedAtMillis = item.getLong(COMPLETED_AT_KEY),
                             durationMillis = item.getLong(DURATION_KEY),
                             errorCount = item.getInt(ERROR_COUNT_KEY),
-                        ),
-                    )
+                        )
+                    }.getOrNull()?.let(::add)
                 }
             }
         }.getOrDefault(emptyList())
@@ -41,7 +41,7 @@ class SharedPrefsHistoryDataSource(
         }
         sharedPreferences.edit()
             .putString(STORAGE_KEY, payload.toString())
-            .apply()
+            .commit()
     }
 
     companion object {
