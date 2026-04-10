@@ -16,7 +16,7 @@ Templates requiring updates:
 - ✅ updated: .specify/templates/plan-template.md
 - ✅ updated: .specify/templates/spec-template.md
 - ✅ updated: .specify/templates/tasks-template.md
-- N/A: .specify/templates/commands/*.md (directory absent)
+- ✅ verified: .specify/templates/commands/*.md not present in this repository, so no command template sync was required
 Follow-up TODOs:
 - None
 -->
