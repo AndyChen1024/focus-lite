@@ -13,11 +13,20 @@ class HistoryRepositoryTest {
 
         (1L..9L).forEach { value ->
             repository.saveCompletedResult(
-                TrainingResult(
-                    completedAtMillis = value,
-                    durationMillis = value * 1_000,
-                    errorCount = value.toInt() % 3,
-                ),
+                if (value % 2L == 0L) {
+                    TrainingResult.stroop(
+                        completedAtMillis = value,
+                        accuracyPercent = 70f + value,
+                        averageReactionTimeMillis = value * 100,
+                        errorCount = value.toInt() % 3,
+                    )
+                } else {
+                    TrainingResult.schulte(
+                        completedAtMillis = value,
+                        durationMillis = value * 1_000,
+                        errorCount = value.toInt() % 3,
+                    )
+                },
             )
         }
 

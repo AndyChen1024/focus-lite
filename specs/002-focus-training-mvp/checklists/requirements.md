@@ -31,5 +31,5 @@
 
 ## Notes
 
-- 用户已确认 MVP 唯一核心训练模式为“舒尔特表”。
-- 规格中全部 `NEEDS CLARIFICATION` 已清除，需求现已具备进入 `/speckit.plan` 的条件。
+- 规格已改为对齐 `docs/专注一下App-MVP产品方案(PM版).md` 的完整 MVP 范围。
+- 规格中全部 `NEEDS CLARIFICATION` 已清除，需求现已具备继续执行 `/speckit.plan`、`/speckit.tasks` 或直接按当前文档实施的条件。

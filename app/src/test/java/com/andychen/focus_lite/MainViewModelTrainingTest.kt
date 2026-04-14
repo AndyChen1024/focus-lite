@@ -2,6 +2,7 @@ package com.andychen.focus_lite
 
 import com.andychen.focus_lite.data.history.HistoryDataSource
 import com.andychen.focus_lite.data.history.HistoryRepository
+import com.andychen.focus_lite.model.TrainingMode
 import com.andychen.focus_lite.model.TrainingResult
 import com.andychen.focus_lite.ui.AppDestination
 import com.andychen.focus_lite.ui.MainViewModel
@@ -43,6 +44,7 @@ class MainViewModelTrainingTest {
 
         assertEquals(AppDestination.Result, viewModel.currentDestination.value)
         assertNotNull(viewModel.resultState.value)
+        assertEquals(TrainingMode.SCHULTE, viewModel.resultState.value?.mode)
         assertEquals(2_500L, viewModel.resultState.value?.durationMillis)
         assertEquals(0, viewModel.resultState.value?.errorCount)
         assertEquals(1, viewModel.homeUiState.value.recentResults.size)

@@ -23,7 +23,7 @@ class ResultScreenTest {
         composeTestRule.setContent {
             FocusliteTheme {
                 ResultScreen(
-                    resultState = TrainingResult(
+                    resultState = TrainingResult.schulte(
                         completedAtMillis = 1_000L,
                         durationMillis = 12_000L,
                         errorCount = 2,
@@ -42,5 +42,27 @@ class ResultScreenTest {
 
         assertTrue(replayClicked)
         assertTrue(homeClicked)
+    }
+
+    @Test
+    fun stroopResultScreenShowsMetrics() {
+        composeTestRule.setContent {
+            FocusliteTheme {
+                ResultScreen(
+                    resultState = TrainingResult.stroop(
+                        completedAtMillis = 1_000L,
+                        accuracyPercent = 80f,
+                        averageReactionTimeMillis = 850L,
+                        errorCount = 2,
+                    ),
+                    onReplay = {},
+                    onBackHome = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Stroop 训练").assertIsDisplayed()
+        composeTestRule.onNodeWithText("正确率：80%").assertIsDisplayed()
+        composeTestRule.onNodeWithText("平均反应时间：850 ms").assertIsDisplayed()
     }
 }

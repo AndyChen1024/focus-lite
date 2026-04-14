@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
             val currentDestination by viewModel.currentDestination.collectAsState()
             val homeUiState by viewModel.homeUiState.collectAsState()
             val schulteSession by viewModel.schulteSession.collectAsState()
+            val stroopSession by viewModel.stroopSession.collectAsState()
             val resultState by viewModel.resultState.collectAsState()
 
             FocusliteTheme {
@@ -43,10 +44,15 @@ class MainActivity : ComponentActivity() {
                     currentDestination = currentDestination,
                     homeUiState = homeUiState,
                     schulteSession = schulteSession,
+                    stroopSession = stroopSession,
                     resultState = resultState,
                     onNavigateToSchulte = viewModel::navigateToSchulte,
+                    onNavigateToStroop = viewModel::navigateToStroop,
                     onSchulteNumberClick = viewModel::onSchulteNumberClick,
+                    onStroopAnswer = viewModel::onStroopAnswer,
+                    onStroopPromptTimeout = viewModel::onStroopPromptTimeout,
                     onReplaySchulte = viewModel::replaySchulte,
+                    onReplayStroop = viewModel::replayStroop,
                     onNavigateToHome = viewModel::navigateToHome,
                 )
             }

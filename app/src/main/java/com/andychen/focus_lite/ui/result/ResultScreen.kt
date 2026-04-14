@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.andychen.focus_lite.model.TrainingMode
 import com.andychen.focus_lite.model.TrainingResult
 import java.util.Locale
 
@@ -36,15 +37,42 @@ fun ResultScreen(
             style = MaterialTheme.typography.headlineMedium,
         )
         Text(
-            text = "耗时：${resultState?.durationMillis?.toReadableSeconds() ?: "0.0 秒"}",
-            modifier = Modifier.padding(top = 16.dp),
-            style = MaterialTheme.typography.bodyLarge,
+            text = resultState?.mode.toResultTitle(),
+            modifier = Modifier.padding(top = 12.dp),
+            style = MaterialTheme.typography.titleMedium,
         )
-        Text(
-            text = "错误次数：${resultState?.errorCount ?: 0}",
-            modifier = Modifier.padding(top = 8.dp),
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        when (resultState?.mode) {
+            TrainingMode.STROOP -> {
+                Text(
+                    text = "正确率：${resultState.accuracyPercent.toReadablePercent()}",
+                    modifier = Modifier.padding(top = 16.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    text = "平均反应时间：${resultState.averageReactionTimeMillis ?: 0L} ms",
+                    modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    text = "错误次数：${resultState.errorCount}",
+                    modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+
+            else -> {
+                Text(
+                    text = "耗时：${resultState?.durationMillis?.toReadableSeconds() ?: "0.0 秒"}",
+                    modifier = Modifier.padding(top = 16.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    text = "错误次数：${resultState?.errorCount ?: 0}",
+                    modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
         Text(
             text = resultState.toEncouragementCopy(),
             modifier = Modifier
@@ -77,12 +105,24 @@ private fun TrainingResult?.toEncouragementCopy(): String {
         return "完成训练后，这里会给你一个简单的反馈。"
     }
     return when {
-        errorCount == 0 -> "很好，整轮没有出错，继续保持。"
-        durationMillis <= 30_000 -> "这次完成得很快，再练一次试试看。"
+        mode == TrainingMode.SCHULTE && errorCount == 0 -> "很好，整轮没有出错，继续保持。"
+        mode == TrainingMode.SCHULTE && (durationMillis ?: Long.MAX_VALUE) <= 30_000 -> "这次完成得很快，再练一次试试看。"
+        mode == TrainingMode.STROOP && (accuracyPercent ?: 0f) >= 80f -> "颜色识别很稳，继续保持这个节奏。"
+        mode == TrainingMode.STROOP -> "已经完成一轮训练，再来一次会更有感觉。"
         else -> "已顺利完成，坚持练习就是进步。"
     }
 }
 
+private fun TrainingMode?.toResultTitle(): String = when (this) {
+    TrainingMode.SCHULTE -> "舒尔特训练"
+    TrainingMode.STROOP -> "Stroop 训练"
+    null -> "训练结果"
+}
+
 private fun Long.toReadableSeconds(): String {
     return String.format(Locale.getDefault(), "%.1f 秒", this / 1000f)
+}
+
+private fun Float?.toReadablePercent(): String {
+    return String.format(Locale.getDefault(), "%.0f%%", this ?: 0f)
 }

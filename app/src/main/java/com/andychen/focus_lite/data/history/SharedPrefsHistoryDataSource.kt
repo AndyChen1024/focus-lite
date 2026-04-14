@@ -1,6 +1,7 @@
 package com.andychen.focus_lite.data.history
 
 import android.content.SharedPreferences
+import com.andychen.focus_lite.model.TrainingMode
 import com.andychen.focus_lite.model.TrainingResult
 import org.json.JSONArray
 import org.json.JSONObject
@@ -16,11 +17,7 @@ class SharedPrefsHistoryDataSource(
                 for (index in 0 until array.length()) {
                     val item = array.getJSONObject(index)
                     runCatching {
-                        TrainingResult(
-                            completedAtMillis = item.getLong(COMPLETED_AT_KEY),
-                            durationMillis = item.getLong(DURATION_KEY),
-                            errorCount = item.getInt(ERROR_COUNT_KEY),
-                        )
+                        item.toTrainingResult()
                     }.getOrNull()?.let(::add)
                 }
             }
@@ -32,9 +29,12 @@ class SharedPrefsHistoryDataSource(
             results.forEach { result ->
                 put(
                     JSONObject().apply {
+                        put(MODE_KEY, result.mode.name)
                         put(COMPLETED_AT_KEY, result.completedAtMillis)
-                        put(DURATION_KEY, result.durationMillis)
                         put(ERROR_COUNT_KEY, result.errorCount)
+                        result.durationMillis?.let { put(DURATION_KEY, it) }
+                        result.accuracyPercent?.let { put(ACCURACY_PERCENT_KEY, it.toDouble()) }
+                        result.averageReactionTimeMillis?.let { put(AVERAGE_REACTION_TIME_KEY, it) }
                     },
                 )
             }
@@ -47,8 +47,32 @@ class SharedPrefsHistoryDataSource(
     companion object {
         const val PREFERENCES_NAME: String = "focus_lite_history"
         private const val STORAGE_KEY: String = "training_results"
+        private const val MODE_KEY: String = "mode"
         private const val COMPLETED_AT_KEY: String = "completedAtMillis"
         private const val DURATION_KEY: String = "durationMillis"
         private const val ERROR_COUNT_KEY: String = "errorCount"
+        private const val ACCURACY_PERCENT_KEY: String = "accuracyPercent"
+        private const val AVERAGE_REACTION_TIME_KEY: String = "averageReactionTimeMillis"
+    }
+}
+
+private fun JSONObject.toTrainingResult(): TrainingResult {
+    val completedAtMillis = getLong("completedAtMillis")
+    val errorCount = getInt("errorCount")
+    val mode = optString("mode", TrainingMode.SCHULTE.name)
+        .let(TrainingMode::valueOf)
+    return when (mode) {
+        TrainingMode.SCHULTE -> TrainingResult.schulte(
+            completedAtMillis = completedAtMillis,
+            durationMillis = getLong("durationMillis"),
+            errorCount = errorCount,
+        )
+
+        TrainingMode.STROOP -> TrainingResult.stroop(
+            completedAtMillis = completedAtMillis,
+            accuracyPercent = optDouble("accuracyPercent").toFloat(),
+            averageReactionTimeMillis = getLong("averageReactionTimeMillis"),
+            errorCount = errorCount,
+        )
     }
 }

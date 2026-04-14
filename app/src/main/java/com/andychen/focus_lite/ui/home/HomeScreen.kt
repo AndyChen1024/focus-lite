@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.andychen.focus_lite.model.TrainingMode
 import com.andychen.focus_lite.model.TrainingResult
 import java.text.DateFormat
 import java.util.Date
@@ -26,6 +27,7 @@ import java.util.Locale
 fun HomeScreen(
     uiState: HomeUiState,
     onStartSchulte: () -> Unit,
+    onStartStroop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -40,7 +42,7 @@ fun HomeScreen(
             style = MaterialTheme.typography.headlineMedium,
         )
         Text(
-            text = "每天花 3~5 分钟，马上开始一次舒尔特训练。",
+            text = "每天花 3~5 分钟，选择一种训练马上开始。",
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp),
@@ -55,6 +57,15 @@ fun HomeScreen(
                 .padding(top = 20.dp),
         ) {
             Text(text = "开始舒尔特训练")
+        }
+        Button(
+            onClick = onStartStroop,
+            enabled = uiState.canStartTraining,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp),
+        ) {
+            Text(text = "开始 Stroop 训练")
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -101,11 +112,11 @@ private fun LatestResultCard(latestResult: TrainingResult?) {
         } else {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "最近一次：${formatDuration(latestResult.durationMillis)}",
+                    text = "最近一次：${latestResult.mode.toDisplayName()} · ${latestResult.toPrimarySummary()}",
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "错误次数：${latestResult.errorCount}",
+                    text = latestResult.toSecondarySummary(),
                     modifier = Modifier.padding(top = 8.dp),
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -128,7 +139,7 @@ private fun RecentResultItem(result: TrainingResult) {
                 style = MaterialTheme.typography.titleSmall,
             )
             Text(
-                text = "用时 ${formatDuration(result.durationMillis)} · 错误 ${result.errorCount} 次",
+                text = "${result.mode.toDisplayName()} · ${result.toPrimarySummary()} · 错误 ${result.errorCount} 次",
                 modifier = Modifier.padding(top = 6.dp),
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -141,7 +152,30 @@ private fun formatDuration(durationMillis: Long): String {
     return String.format(Locale.getDefault(), "%.1f 秒", seconds)
 }
 
+private fun formatAccuracy(accuracyPercent: Float): String {
+    return String.format(Locale.getDefault(), "%.0f%%", accuracyPercent)
+}
+
+private fun formatReactionTime(reactionTimeMillis: Long): String {
+    return "$reactionTimeMillis ms"
+}
+
 private fun formatDateTime(timestampMillis: Long): String {
     return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
         .format(Date(timestampMillis))
+}
+
+private fun TrainingMode.toDisplayName(): String = when (this) {
+    TrainingMode.SCHULTE -> "舒尔特"
+    TrainingMode.STROOP -> "Stroop"
+}
+
+private fun TrainingResult.toPrimarySummary(): String = when (mode) {
+    TrainingMode.SCHULTE -> "用时 ${formatDuration(durationMillis ?: 0L)}"
+    TrainingMode.STROOP -> "正确率 ${formatAccuracy(accuracyPercent ?: 0f)}"
+}
+
+private fun TrainingResult.toSecondarySummary(): String = when (mode) {
+    TrainingMode.SCHULTE -> "错误次数：$errorCount"
+    TrainingMode.STROOP -> "平均反应：${formatReactionTime(averageReactionTimeMillis ?: 0L)} · 错误次数：$errorCount"
 }
