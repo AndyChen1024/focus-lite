@@ -35,6 +35,9 @@ class MainViewModel(
     },
     private val stroopPromptTimeLimitMillis: Long = DEFAULT_STROOP_PROMPT_TIME_LIMIT_MILLIS,
 ) : ViewModel() {
+    private var pendingStroopPrompts: List<StroopPrompt> = emptyList()
+    private var hasSeenStroopIntro: Boolean = false
+
     private val _currentDestination = MutableStateFlow(AppDestination.Home)
     val currentDestination: StateFlow<AppDestination> = _currentDestination.asStateFlow()
 
@@ -47,12 +50,17 @@ class MainViewModel(
     private val _stroopSession = MutableStateFlow(StroopSession.idle())
     val stroopSession: StateFlow<StroopSession> = _stroopSession.asStateFlow()
 
+    private val _showStroopFirstUseGuidance = MutableStateFlow(false)
+    val showStroopFirstUseGuidance: StateFlow<Boolean> = _showStroopFirstUseGuidance.asStateFlow()
+
     private val _resultState = MutableStateFlow<TrainingResult?>(null)
     val resultState: StateFlow<TrainingResult?> = _resultState.asStateFlow()
 
     fun navigateToSchulte() {
         _resultState.value = null
         _stroopSession.value = StroopSession.idle()
+        pendingStroopPrompts = emptyList()
+        _showStroopFirstUseGuidance.value = false
         _schulteSession.value = SchulteSession.start(
             numbers = shuffledNumbersProvider(),
             startedAtMillis = elapsedRealtimeClock(),
@@ -63,11 +71,30 @@ class MainViewModel(
     fun navigateToStroop() {
         _resultState.value = null
         _schulteSession.value = SchulteSession.idle()
+        pendingStroopPrompts = stroopPromptsProvider()
+        if (hasSeenStroopIntro) {
+            _showStroopFirstUseGuidance.value = false
+            _stroopSession.value = StroopSession.start(
+                prompts = pendingStroopPrompts,
+                startedAtMillis = elapsedRealtimeClock(),
+            )
+        } else {
+            _showStroopFirstUseGuidance.value = true
+            _stroopSession.value = StroopSession.idle()
+        }
+        _currentDestination.value = AppDestination.Stroop
+    }
+
+    fun beginStroopRound() {
+        if (_currentDestination.value != AppDestination.Stroop || pendingStroopPrompts.isEmpty()) {
+            return
+        }
+        hasSeenStroopIntro = true
+        _showStroopFirstUseGuidance.value = false
         _stroopSession.value = StroopSession.start(
-            prompts = stroopPromptsProvider(),
+            prompts = pendingStroopPrompts,
             startedAtMillis = elapsedRealtimeClock(),
         )
-        _currentDestination.value = AppDestination.Stroop
     }
 
     fun replaySchulte() {
@@ -142,12 +169,17 @@ class MainViewModel(
         if (_currentDestination.value == AppDestination.Stroop && _stroopSession.value.isRunning) {
             _stroopSession.value = _stroopSession.value.abandon()
         }
+        pendingStroopPrompts = emptyList()
+        _showStroopFirstUseGuidance.value = false
         refreshHomeState()
         _currentDestination.value = AppDestination.Home
     }
 
     private fun finishOrAdvanceStroop(updatedSession: StroopSession) {
         _stroopSession.value = updatedSession
+        _showStroopFirstUseGuidance.value =
+            updatedSession.status == StroopSessionStatus.RUNNING &&
+                updatedSession.currentPromptIndex < 2
         if (updatedSession.status != StroopSessionStatus.COMPLETED) {
             return
         }
@@ -173,6 +205,8 @@ class MainViewModel(
     private fun showCompletedResult(result: TrainingResult) {
         historyRepository.saveCompletedResult(result)
         _resultState.value = result
+        pendingStroopPrompts = emptyList()
+        _showStroopFirstUseGuidance.value = false
         refreshHomeState()
         _currentDestination.value = AppDestination.Result
     }

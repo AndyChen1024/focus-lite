@@ -253,6 +253,7 @@ Not-tested: <known gaps in verification>
 ## Active Technologies
 - Kotlin 2.2.10 + Java 11 + AndroidX Activity Compose, Lifecycle Runtime KTX, Compose BOM, Material 3；当前阶段不新增运行时依赖 (002-focus-training-mvp)
 - Android 本地 `SharedPreferences` 持久化最近 7 条舒尔特训练结果，由仓储层统一读写 (002-focus-training-mvp)
+- 继续沿用本地 `SharedPreferences` 训练记录存储；本轮不修改持久化结构 (003-ux-acceptance-fixes)
 
 ## Recent Changes
 - 002-focus-training-mvp: Added Kotlin 2.2.10 + Java 11 + AndroidX Activity Compose, Lifecycle Runtime KTX, Compose BOM, Material 3；当前阶段不新增运行时依赖

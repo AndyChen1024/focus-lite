@@ -76,6 +76,7 @@ app/
 │   │   │   │       └── SharedPrefsHistoryDataSource.kt
 │   │   │   ├── model/
 │   │   │   │   ├── SchulteSession.kt
+│   │   │   │   ├── StroopSession.kt
 │   │   │   │   └── TrainingResult.kt
 │   │   │   └── ui/
 │   │   │       ├── FocusLiteApp.kt
@@ -83,6 +84,7 @@ app/
 │   │   │       ├── home/
 │   │   │       ├── schulte/
 │   │   │       ├── result/
+│   │   │       ├── stroop/
 │   │   │       └── theme/
 │   │   └── res/
 │   ├── test/java/com/andychen/focus_lite/
@@ -175,6 +177,7 @@ specs/
   - 首页 → 舒尔特 → 结果 → 首页闭环可完成
   - 首页 → Stroop → 结果 → 首页闭环可完成
   - 首页在完成后立即显示最新结果与最近记录
+  - 以上人工验收结果需要在 Phase 6 中作为单独任务记录到 `quickstart.md`
 
 ## Post-Design Constitution Check
 

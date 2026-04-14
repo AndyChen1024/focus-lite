@@ -64,5 +64,6 @@ class ResultScreenTest {
         composeTestRule.onNodeWithText("Stroop 训练").assertIsDisplayed()
         composeTestRule.onNodeWithText("正确率：80%").assertIsDisplayed()
         composeTestRule.onNodeWithText("平均反应时间：850 ms").assertIsDisplayed()
+        composeTestRule.onNodeWithText("返回首页").assertIsDisplayed()
     }
 }

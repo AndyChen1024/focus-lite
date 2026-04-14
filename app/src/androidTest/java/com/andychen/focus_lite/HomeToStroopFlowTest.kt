@@ -13,13 +13,23 @@ class HomeToStroopFlowTest {
 
     @Test
     fun startButtonNavigatesToStroopScreen() {
+        composeTestRule.onNodeWithText("Stroop 训练")
+            .assertIsDisplayed()
         composeTestRule.onNodeWithText("开始 Stroop 训练")
             .assertIsDisplayed()
             .performClick()
 
         composeTestRule.onNodeWithText("Stroop 训练")
             .assertIsDisplayed()
-        composeTestRule.onNodeWithText("看字体颜色，不看文字内容。")
+        composeTestRule.onNodeWithText("开始前先记住：按字体颜色作答，不看文字内容。")
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("例如：字是“红”，但显示为蓝色时，应点“蓝”。")
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("开始第一题")
+            .assertIsDisplayed()
+            .performClick()
+
+        composeTestRule.onNodeWithText("第 1 / 2 题 · 限时 2 秒")
             .assertIsDisplayed()
     }
 

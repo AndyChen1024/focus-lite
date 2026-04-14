@@ -137,6 +137,7 @@
 - [X] T028 [P] Remove obsolete single-mode assumptions from `app/src/main/java/com/andychen/focus_lite/ui/FocusLiteApp.kt`, `app/src/main/java/com/andychen/focus_lite/ui/MainViewModel.kt`, and related UI copy
 - [X] T029 [P] Update delivery and manual validation steps in `specs/002-focus-training-mvp/quickstart.md`
 - [X] T030 Run regression validation with `./gradlew testDebugUnitTest lintDebug assembleDebug` and record outcomes in `specs/002-focus-training-mvp/quickstart.md`
+- [X] T031 Run manual acceptance on device or emulator for the 10-second dual-entry startability, Schulte incorrect-tap feedback, Stroop pacing, and home history refresh; record outcomes in `specs/002-focus-training-mvp/quickstart.md`
 
 ---
 

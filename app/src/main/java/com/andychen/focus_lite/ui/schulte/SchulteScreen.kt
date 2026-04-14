@@ -2,6 +2,7 @@ package com.andychen.focus_lite.ui.schulte
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -27,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import com.andychen.focus_lite.model.SchulteSession
 import com.andychen.focus_lite.model.SchulteSessionStatus
@@ -49,13 +50,21 @@ fun SchulteScreen(
         return
     }
 
-    val feedbackColor = animateColorAsState(
+    val feedbackColor by animateColorAsState(
         targetValue = if (session.lastTapWasIncorrect) {
-            MaterialTheme.colorScheme.errorContainer
+            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.32f)
         } else {
-            Color.Transparent
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)
         },
         label = "schulte_feedback_color",
+    )
+    val feedbackBorderColor by animateColorAsState(
+        targetValue = if (session.lastTapWasIncorrect) {
+            MaterialTheme.colorScheme.error.copy(alpha = 0.55f)
+        } else {
+            MaterialTheme.colorScheme.outlineVariant
+        },
+        label = "schulte_feedback_border_color",
     )
     var showExitDialog by remember { mutableStateOf(false) }
 
@@ -86,7 +95,7 @@ fun SchulteScreen(
         }
         if (session.lastTapWasIncorrect) {
             Text(
-                text = "刚刚点击错误，请继续按顺序点击。",
+                text = "刚刚点错了，继续按顺序找下一个数字。",
                 modifier = Modifier.padding(top = 8.dp),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
@@ -98,7 +107,12 @@ fun SchulteScreen(
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .background(
-                    color = feedbackColor.value,
+                    color = feedbackColor,
+                    shape = RoundedCornerShape(20.dp),
+                )
+                .border(
+                    width = 2.dp,
+                    color = feedbackBorderColor,
                     shape = RoundedCornerShape(20.dp),
                 )
                 .padding(8.dp)

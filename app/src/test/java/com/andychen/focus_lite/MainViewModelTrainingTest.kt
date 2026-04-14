@@ -16,6 +16,9 @@ class MainViewModelTrainingTest {
     fun `start session creates ordered Schulte session and navigates to training`() {
         val viewModel = createViewModel()
 
+        assertTrue(viewModel.homeUiState.value.emphasizePrimaryActions)
+        assertEquals("先选一种训练，马上开始", viewModel.homeUiState.value.primaryEntryTitle)
+
         viewModel.navigateToSchulte()
 
         assertEquals(AppDestination.Schulte, viewModel.currentDestination.value)
@@ -48,6 +51,14 @@ class MainViewModelTrainingTest {
         assertEquals(2_500L, viewModel.resultState.value?.durationMillis)
         assertEquals(0, viewModel.resultState.value?.errorCount)
         assertEquals(1, viewModel.homeUiState.value.recentResults.size)
+    }
+
+    @Test
+    fun `home state keeps primary entry guidance visible`() {
+        val viewModel = createViewModel()
+
+        assertTrue(viewModel.homeUiState.value.emphasizePrimaryActions)
+        assertEquals("舒尔特：找数字顺序；Stroop：按字体颜色作答。", viewModel.homeUiState.value.primaryEntryHint)
     }
 
     @Test

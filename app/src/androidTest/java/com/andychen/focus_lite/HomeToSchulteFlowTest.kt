@@ -13,6 +13,13 @@ class HomeToSchulteFlowTest {
 
     @Test
     fun startButtonNavigatesToSchulteScreen() {
+        composeTestRule.onNodeWithText("先选一种训练，马上开始")
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("舒尔特：找数字顺序；Stroop：按字体颜色作答。")
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("舒尔特训练")
+            .assertIsDisplayed()
+
         composeTestRule.onNodeWithText("开始舒尔特训练")
             .assertIsDisplayed()
             .performClick()

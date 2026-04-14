@@ -41,37 +41,50 @@ fun HomeScreen(
             text = "今日训练",
             style = MaterialTheme.typography.headlineMedium,
         )
-        Text(
-            text = "每天花 3~5 分钟，选择一种训练马上开始。",
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp),
-            textAlign = TextAlign.Start,
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Button(
-            onClick = onStartSchulte,
-            enabled = uiState.canStartTraining,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 20.dp),
-        ) {
-            Text(text = "开始舒尔特训练")
-        }
-        Button(
-            onClick = onStartStroop,
-            enabled = uiState.canStartTraining,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp),
-        ) {
-            Text(text = "开始 Stroop 训练")
+        if (uiState.emphasizePrimaryActions) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp),
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = uiState.primaryEntryTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    Text(
+                        text = uiState.primaryEntryHint,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                        textAlign = TextAlign.Start,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+            }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        TrainingEntryCard(
+            title = "舒尔特训练",
+            description = "按 1 到 25 顺序点击，快速进入一轮专注训练。",
+            buttonLabel = "开始舒尔特训练",
+            enabled = uiState.canStartTraining,
+            onClick = onStartSchulte,
+            modifier = Modifier.padding(top = 16.dp),
+        )
+        TrainingEntryCard(
+            title = "Stroop 训练",
+            description = "按字体颜色作答，训练抑制控制和切换节奏。",
+            buttonLabel = "开始 Stroop 训练",
+            enabled = uiState.canStartTraining,
+            onClick = onStartStroop,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+
+        Spacer(modifier = Modifier.height(28.dp))
         Text(
             text = "最近表现",
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
         )
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -86,7 +99,7 @@ fun HomeScreen(
         if (uiState.recentResults.isEmpty()) {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "还没有训练记录。先完成一轮训练，结果会显示在这里。",
+                    text = "还没有训练记录。先开始一轮训练，最近记录会显示在这里。",
                     modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -101,11 +114,44 @@ fun HomeScreen(
 }
 
 @Composable
+private fun TrainingEntryCard(
+    title: String,
+    description: String,
+    buttonLabel: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(
+                text = description,
+                modifier = Modifier.padding(top = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Button(
+                onClick = onClick,
+                enabled = enabled,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp),
+            ) {
+                Text(text = buttonLabel)
+            }
+        }
+    }
+}
+
+@Composable
 private fun LatestResultCard(latestResult: TrainingResult?) {
     Card(modifier = Modifier.fillMaxWidth()) {
         if (latestResult == null) {
             Text(
-                text = "首次使用时，这里会显示你刚刚完成训练的结果。",
+                text = "完成第一次训练后，这里会显示你刚刚完成的结果。",
                 modifier = Modifier.padding(16.dp),
                 style = MaterialTheme.typography.bodyMedium,
             )

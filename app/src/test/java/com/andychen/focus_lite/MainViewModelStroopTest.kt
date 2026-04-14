@@ -9,6 +9,7 @@ import com.andychen.focus_lite.model.TrainingResult
 import com.andychen.focus_lite.ui.AppDestination
 import com.andychen.focus_lite.ui.MainViewModel
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -21,7 +22,21 @@ class MainViewModelStroopTest {
 
         assertEquals(AppDestination.Stroop, viewModel.currentDestination.value)
         assertEquals(0, viewModel.stroopSession.value.currentPromptIndex)
+        assertFalse(viewModel.stroopSession.value.isRunning)
+        assertTrue(viewModel.showStroopFirstUseGuidance.value)
+    }
+
+    @Test
+    fun `begin stroop round starts session and clears intro guidance`() {
+        val viewModel = createViewModel()
+
+        viewModel.navigateToStroop()
+        viewModel.beginStroopRound()
+
+        assertEquals(AppDestination.Stroop, viewModel.currentDestination.value)
+        assertEquals(0, viewModel.stroopSession.value.currentPromptIndex)
         assertTrue(viewModel.stroopSession.value.isRunning)
+        assertFalse(viewModel.showStroopFirstUseGuidance.value)
     }
 
     @Test
@@ -34,6 +49,7 @@ class MainViewModelStroopTest {
         )
 
         viewModel.navigateToStroop()
+        viewModel.beginStroopRound()
         elapsedNow = 5_500L
         viewModel.onStroopAnswer(StroopColor.BLUE)
         elapsedNow = 6_700L
@@ -51,12 +67,36 @@ class MainViewModelStroopTest {
     fun `stroop timeout increments error count and advances prompt`() {
         val viewModel = createViewModel()
         viewModel.navigateToStroop()
+        viewModel.beginStroopRound()
 
         viewModel.onStroopPromptTimeout(promptIndex = 0)
 
         assertEquals(1, viewModel.stroopSession.value.currentPromptIndex)
         assertEquals(1, viewModel.stroopSession.value.errorCount)
         assertTrue(viewModel.stroopSession.value.isRunning)
+        assertTrue(viewModel.showStroopFirstUseGuidance.value)
+    }
+
+    @Test
+    fun `second stroop round skips intro after first begin`() {
+        var elapsedNow = 5_000L
+        val viewModel = createViewModel(
+            elapsedRealtimeClock = { elapsedNow },
+        )
+
+        viewModel.navigateToStroop()
+        viewModel.beginStroopRound()
+        elapsedNow = 5_400L
+        viewModel.onStroopAnswer(StroopColor.BLUE)
+        elapsedNow = 6_000L
+        viewModel.onStroopAnswer(StroopColor.GREEN)
+
+        assertFalse(viewModel.showStroopFirstUseGuidance.value)
+
+        viewModel.replayStroop()
+
+        assertTrue(viewModel.stroopSession.value.isRunning)
+        assertFalse(viewModel.showStroopFirstUseGuidance.value)
     }
 
     private fun createViewModel(

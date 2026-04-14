@@ -22,9 +22,11 @@ fun FocusLiteApp(
     homeUiState: HomeUiState,
     schulteSession: SchulteSession,
     stroopSession: StroopSession,
+    showStroopFirstUseGuidance: Boolean,
     resultState: TrainingResult?,
     onNavigateToSchulte: () -> Unit,
     onNavigateToStroop: () -> Unit,
+    onStartStroopRound: () -> Unit,
     onSchulteNumberClick: (Int) -> Unit,
     onStroopAnswer: (StroopColor) -> Unit,
     onStroopPromptTimeout: (Int) -> Unit,
@@ -51,7 +53,9 @@ fun FocusLiteApp(
 
             AppDestination.Stroop -> StroopScreen(
                 session = stroopSession,
+                showFirstUseGuidance = showStroopFirstUseGuidance,
                 promptTimeLimitMillis = MainViewModel.DEFAULT_STROOP_PROMPT_TIME_LIMIT_MILLIS,
+                onStartRound = onStartStroopRound,
                 onAnswer = onStroopAnswer,
                 onPromptTimeout = onStroopPromptTimeout,
                 onExitTraining = onNavigateToHome,
