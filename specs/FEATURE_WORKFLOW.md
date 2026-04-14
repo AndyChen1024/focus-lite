@@ -61,6 +61,7 @@
 - `.specify/feature.json` 只表示“当前正在工作的 feature”。
 - 它不是长期历史记录。
 - 每次切换 feature 前，应先确认当前 feature 是否已经有明确状态结论。
+- 当一个 feature 已关闭且当前没有新的 active feature 时，优先让 `.specify/feature.json` 指回当前产品基线，而不是继续停留在已关闭的修正分支上。
 
 ### 5. Branch Hygiene
 
