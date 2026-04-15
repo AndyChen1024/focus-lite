@@ -3,6 +3,12 @@
 **Input**: Design documents from `/specs/004-mvp-ux-refinement/`
 **Prerequisites**: `plan.md`, `spec.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`, `contracts/final-ux-contract.md`, `/Users/andy/ai/projects/focus-lite/DESIGN.md`
 
+## Alignment Note
+
+This task list is feature-scoped and operational.
+It does not override the repository reading order, product truth, or project-wide AI rules in `AGENTS.md`.
+Before implementation, read the global entrypoints first and then return to this file.
+
 **Tests**: Include the minimum unit and instrumentation regression tasks required by the feature acceptance criteria and final UX contract.
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.

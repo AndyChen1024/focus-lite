@@ -3,6 +3,12 @@
 **Branch**: `004-mvp-ux-refinement` | **Date**: 2026-04-15 | **Spec**: `/Users/andy/ai/projects/focus-lite/specs/004-mvp-ux-refinement/spec.md`
 **Input**: Feature specification from `/Users/andy/ai/projects/focus-lite/specs/004-mvp-ux-refinement/spec.md`
 
+## Alignment Note
+
+This plan is implementation scaffolding for the active `004` feature.
+It inherits global constraints from `AGENTS.md` and workflow rules from `docs/ai/spec-kit-workflow.md`.
+If this plan ever conflicts with the product truth or project-wide AI contract, update the plan instead of overriding those sources.
+
 ## Summary
 
 本轮计划解决的是现有 MVP 的结构与体验问题，而不是功能问题。目标不是增加新能力，也不是做品牌级视觉升级，

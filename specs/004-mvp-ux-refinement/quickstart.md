@@ -1,5 +1,10 @@
 # Quickstart: MVP 结构与交互优化
 
+## Alignment Note
+
+Use this file as the execution and verification shortcut for `004`, not as a replacement for the project reading order.
+Read `AGENTS.md` and `docs/ai/README.md` first if you are starting fresh in the repository.
+
 ## Goal
 
 在不扩展 MVP 功能范围的前提下，把当前闭环体验收束为更顺、更轻、更自然的结构：

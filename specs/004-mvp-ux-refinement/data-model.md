@@ -1,5 +1,10 @@
 # Data Model: MVP 结构与交互优化
 
+## Alignment Note
+
+This file does not define global domain truth.
+It only documents `004`-specific state boundaries and explicitly preserves the current persistent model unless a later approved feature changes it.
+
 ## Scope Note
 
 本轮不修改任何持久化数据模型，不新增训练记录字段，不改变结果保存与 recent 7-item history 逻辑。

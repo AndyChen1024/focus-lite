@@ -2,8 +2,22 @@
 
 **Feature Branch**: `004-mvp-ux-refinement`  
 **Created**: 2026-04-15  
-**Status**: Draft  
+**Status**: Closed - Implementation Frozen  
 **Input**: User description: "基于当前项目 focus-lite 已完成 MVP 基线收口这一前提，创建新的设计导向规格 004-mvp-ux-refinement，专门处理 Home / Schulte / Stroop / Result / recent 7-item history 的整体 UI/UE 结构优化与职责边界澄清，不扩展业务范围、不修改数据模型或持久化逻辑。"
+
+## Alignment Note
+
+This file is the feature-scoped specification for `004` only.
+
+When wording conflicts arise, read in this order:
+
+1. `docs/专注一下App-MVP产品方案(PM版).md`
+2. `AGENTS.md`
+3. `docs/ai/spec-kit-workflow.md`
+4. this feature spec and its companion artifacts under `specs/004-mvp-ux-refinement/`
+
+This file preserves the finalized `004` lane as history.
+It no longer serves as the lane for new architecture evolution; future AI-native architecture alignment work should move to `005-ai-native-architecture-alignment`.
 
 ## Validation Intent *(mandatory)*
 

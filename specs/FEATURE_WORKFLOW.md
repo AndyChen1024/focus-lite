@@ -26,14 +26,19 @@
 - 作用：补齐首页入口可发现性、Stroop 首次理解、舒尔特错误反馈的第一轮修正
 - 说明：自动化验证通过，但更深层的 UI/UE 不满已超出小修正范围，不应继续扩展本 feature
 
-### Future `004-mvp-ux-refinement`
+### `004-mvp-ux-refinement`
 
-- 性质：未来独立的 UI/UE 结构优化轮次
-- 状态：未启动
-- 开启条件：
-  - 当前 MVP 基线已收口
-  - 现有 feature 状态与分支关系已明确
-  - 决定把整体 UI/UE 粗糙度作为独立工程处理，而不是继续在 `003` 上打补丁
+- 性质：独立的 UI/UE 结构优化轮次
+- 状态：`Closed - UX Baseline Accepted, Implementation Frozen`
+- 作用：在不扩展功能范围、不修改数据模型与持久化逻辑的前提下，收敛页面职责、进入节奏和结果承接
+- 说明：该 feature 作为历史保留的 UX 收口工件继续存在，但不再承担新的架构演进、AI-native 协作规则扩展或 KMP 边界整理工作；这些内容应进入新的 `005-ai-native-architecture-alignment` lane
+
+### Future `005-ai-native-architecture-alignment`
+
+- 性质：下一轮 AI-native 架构对齐与协作结构整理
+- 状态：`Ready To Specify`
+- 作用：承接 AI-friendly 结构、HomeScreen / MainViewModel 边界收敛、KMP-ready seam 整理，以及与全局文档系统一致的架构演进
+- 说明：在 `/speckit.specify` 启动前，`.specify/feature.json` 暂时指回当前产品基线 `002-focus-training-mvp`
 
 ## Working Rules
 
@@ -85,4 +90,5 @@
 
 - 当前项目接受 `002` 作为 MVP 功能基线。
 - 当前项目接受 `003` 作为 MVP 收口前的最后一轮小范围 UX 修正。
-- 更系统性的 UI/UE 粗糙度问题延期到未来独立 feature 处理。
+- 当前项目接受 `004` 作为一轮已收口、已冻结的 UX 结构优化 feature。
+- 后续 AI-native architecture alignment、架构友好性整理与边界收敛工作，应进入新的 `005-ai-native-architecture-alignment`。

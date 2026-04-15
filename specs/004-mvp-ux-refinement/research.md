@@ -1,5 +1,10 @@
 # Research: MVP 结构与交互优化
 
+## Alignment Note
+
+This file records `004` tradeoffs and local decisions only.
+Stable cross-feature rules belong in `AGENTS.md`, `docs/ai/`, or `docs/project/decision-log.md`.
+
 ## Decision 1: 先重排页面职责，再修补交互细节
 
 - **Decision**: 本轮先固定首页、训练前引导、训练中页面、结果页四类页面的职责边界，再处理具体交互承接和视觉收敛。
@@ -62,4 +67,3 @@
 - **首次进入 vs 重复进入怎么处理**: 保持同一结构顺序，重复进入只允许更快，不允许改成双轨逻辑。
 - **训练中页面保留什么**: 只保留当前任务、必要即时反馈和当前节奏信息。
 - **Stroop 的理解路径如何自然化**: 由开始前承接层建立基本规则，由训练内节奏反馈完成认知落地。
-
