@@ -33,12 +33,12 @@
 - 作用：在不扩展功能范围、不修改数据模型与持久化逻辑的前提下，收敛页面职责、进入节奏和结果承接
 - 说明：该 feature 作为历史保留的 UX 收口工件继续存在，但不再承担新的架构演进、AI-native 协作规则扩展或 KMP 边界整理工作；这些内容应进入新的 `005-ai-native-architecture-alignment` lane
 
-### Future `005-ai-native-architecture-alignment`
+### `005-ai-native-architecture-alignment`
 
-- 性质：下一轮 AI-native 架构对齐与协作结构整理
-- 状态：`Ready To Specify`
+- 性质：当前 AI-native 架构对齐与协作结构整理 lane
+- 状态：`Draft - Ready For Planning`
 - 作用：承接 AI-friendly 结构、HomeScreen / MainViewModel 边界收敛、KMP-ready seam 整理，以及与全局文档系统一致的架构演进
-- 说明：在 `/speckit.specify` 启动前，`.specify/feature.json` 暂时指回当前产品基线 `002-focus-training-mvp`
+- 说明：`004` 继续作为冻结的 UX 历史基线保留；`005` 现已成为 active feature lane，当前实现切片刻意收紧为 HomeScreen / MainViewModel，ResultScreen 仅记录为 optional later slice
 
 ## Working Rules
 
@@ -91,4 +91,4 @@
 - 当前项目接受 `002` 作为 MVP 功能基线。
 - 当前项目接受 `003` 作为 MVP 收口前的最后一轮小范围 UX 修正。
 - 当前项目接受 `004` 作为一轮已收口、已冻结的 UX 结构优化 feature。
-- 后续 AI-native architecture alignment、架构友好性整理与边界收敛工作，应进入新的 `005-ai-native-architecture-alignment`。
+- 当前项目已进入 `005-ai-native-architecture-alignment` 规格阶段；后续 architecture alignment、架构友好性整理与边界收敛工作应继续在该 lane 下推进。
