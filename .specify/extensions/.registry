@@ -1,6 +1,20 @@
 {
   "schema_version": "1.0",
   "extensions": {
+    "compile": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:e1e3d4b1886737dbeb9576022f91eef32987ec74b8d0711b63e7d7769da8998c",
+      "enabled": true,
+      "priority": 20,
+      "registered_commands": {
+        "codex": [
+          "speckit.compile.verify"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-04-15T00:00:00+00:00"
+    },
     "git": {
       "version": "1.0.0",
       "source": "local",

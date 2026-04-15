@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val currentDestination by viewModel.currentDestination.collectAsState()
             val homeUiState by viewModel.homeUiState.collectAsState()
+            val preStartUiState by viewModel.preStartUiState.collectAsState()
             val schulteSession by viewModel.schulteSession.collectAsState()
             val stroopSession by viewModel.stroopSession.collectAsState()
             val showStroopFirstUseGuidance by viewModel.showStroopFirstUseGuidance.collectAsState()
@@ -44,13 +45,14 @@ class MainActivity : ComponentActivity() {
                 FocusLiteApp(
                     currentDestination = currentDestination,
                     homeUiState = homeUiState,
+                    preStartUiState = preStartUiState,
                     schulteSession = schulteSession,
                     stroopSession = stroopSession,
                     showStroopFirstUseGuidance = showStroopFirstUseGuidance,
                     resultState = resultState,
                     onNavigateToSchulte = viewModel::navigateToSchulte,
                     onNavigateToStroop = viewModel::navigateToStroop,
-                    onStartStroopRound = viewModel::beginStroopRound,
+                    onStartTraining = viewModel::beginTraining,
                     onSchulteNumberClick = viewModel::onSchulteNumberClick,
                     onStroopAnswer = viewModel::onStroopAnswer,
                     onStroopPromptTimeout = viewModel::onStroopPromptTimeout,

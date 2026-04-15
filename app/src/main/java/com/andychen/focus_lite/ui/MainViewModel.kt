@@ -8,8 +8,10 @@ import com.andychen.focus_lite.model.StroopColor
 import com.andychen.focus_lite.model.StroopPrompt
 import com.andychen.focus_lite.model.StroopSession
 import com.andychen.focus_lite.model.StroopSessionStatus
+import com.andychen.focus_lite.model.TrainingMode
 import com.andychen.focus_lite.model.TrainingResult
 import com.andychen.focus_lite.ui.home.HomeUiState
+import com.andychen.focus_lite.ui.prestart.PreStartUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,6 +20,7 @@ import kotlin.random.Random
 
 enum class AppDestination {
     Home,
+    PreStart,
     Schulte,
     Stroop,
     Result,
@@ -36,7 +39,7 @@ class MainViewModel(
     private val stroopPromptTimeLimitMillis: Long = DEFAULT_STROOP_PROMPT_TIME_LIMIT_MILLIS,
 ) : ViewModel() {
     private var pendingStroopPrompts: List<StroopPrompt> = emptyList()
-    private var hasSeenStroopIntro: Boolean = false
+    private var pendingTrainingMode: TrainingMode? = null
 
     private val _currentDestination = MutableStateFlow(AppDestination.Home)
     val currentDestination: StateFlow<AppDestination> = _currentDestination.asStateFlow()
@@ -53,6 +56,9 @@ class MainViewModel(
     private val _showStroopFirstUseGuidance = MutableStateFlow(false)
     val showStroopFirstUseGuidance: StateFlow<Boolean> = _showStroopFirstUseGuidance.asStateFlow()
 
+    private val _preStartUiState = MutableStateFlow(PreStartUiState())
+    val preStartUiState: StateFlow<PreStartUiState> = _preStartUiState.asStateFlow()
+
     private val _resultState = MutableStateFlow<TrainingResult?>(null)
     val resultState: StateFlow<TrainingResult?> = _resultState.asStateFlow()
 
@@ -61,40 +67,52 @@ class MainViewModel(
         _stroopSession.value = StroopSession.idle()
         pendingStroopPrompts = emptyList()
         _showStroopFirstUseGuidance.value = false
-        _schulteSession.value = SchulteSession.start(
-            numbers = shuffledNumbersProvider(),
-            startedAtMillis = elapsedRealtimeClock(),
+        pendingTrainingMode = TrainingMode.SCHULTE
+        _preStartUiState.value = PreStartUiState(
+            title = "舒尔特训练",
+            rule = "按顺序点击数字",
         )
-        _currentDestination.value = AppDestination.Schulte
+        _currentDestination.value = AppDestination.PreStart
     }
 
     fun navigateToStroop() {
         _resultState.value = null
         _schulteSession.value = SchulteSession.idle()
         pendingStroopPrompts = stroopPromptsProvider()
-        if (hasSeenStroopIntro) {
-            _showStroopFirstUseGuidance.value = false
-            _stroopSession.value = StroopSession.start(
-                prompts = pendingStroopPrompts,
-                startedAtMillis = elapsedRealtimeClock(),
-            )
-        } else {
-            _showStroopFirstUseGuidance.value = true
-            _stroopSession.value = StroopSession.idle()
-        }
-        _currentDestination.value = AppDestination.Stroop
+        _showStroopFirstUseGuidance.value = false
+        pendingTrainingMode = TrainingMode.STROOP
+        _preStartUiState.value = PreStartUiState(
+            title = "Stroop 训练",
+            rule = "按颜色作答，题目自动推进",
+        )
+        _currentDestination.value = AppDestination.PreStart
     }
 
-    fun beginStroopRound() {
-        if (_currentDestination.value != AppDestination.Stroop || pendingStroopPrompts.isEmpty()) {
-            return
+    fun beginTraining() {
+        when (pendingTrainingMode) {
+            TrainingMode.SCHULTE -> {
+                _showStroopFirstUseGuidance.value = false
+                _schulteSession.value = SchulteSession.start(
+                    numbers = shuffledNumbersProvider(),
+                    startedAtMillis = elapsedRealtimeClock(),
+                )
+                _currentDestination.value = AppDestination.Schulte
+            }
+
+            TrainingMode.STROOP -> {
+                if (pendingStroopPrompts.isEmpty()) {
+                    pendingStroopPrompts = stroopPromptsProvider()
+                }
+                _showStroopFirstUseGuidance.value = false
+                _stroopSession.value = StroopSession.start(
+                    prompts = pendingStroopPrompts,
+                    startedAtMillis = elapsedRealtimeClock(),
+                )
+                _currentDestination.value = AppDestination.Stroop
+            }
+
+            null -> return
         }
-        hasSeenStroopIntro = true
-        _showStroopFirstUseGuidance.value = false
-        _stroopSession.value = StroopSession.start(
-            prompts = pendingStroopPrompts,
-            startedAtMillis = elapsedRealtimeClock(),
-        )
     }
 
     fun replaySchulte() {
@@ -169,17 +187,21 @@ class MainViewModel(
         if (_currentDestination.value == AppDestination.Stroop && _stroopSession.value.isRunning) {
             _stroopSession.value = _stroopSession.value.abandon()
         }
+        if (_currentDestination.value == AppDestination.PreStart) {
+            _schulteSession.value = SchulteSession.idle()
+            _stroopSession.value = StroopSession.idle()
+        }
         pendingStroopPrompts = emptyList()
+        pendingTrainingMode = null
         _showStroopFirstUseGuidance.value = false
+        _preStartUiState.value = PreStartUiState()
         refreshHomeState()
         _currentDestination.value = AppDestination.Home
     }
 
     private fun finishOrAdvanceStroop(updatedSession: StroopSession) {
         _stroopSession.value = updatedSession
-        _showStroopFirstUseGuidance.value =
-            updatedSession.status == StroopSessionStatus.RUNNING &&
-                updatedSession.currentPromptIndex < 2
+        _showStroopFirstUseGuidance.value = false
         if (updatedSession.status != StroopSessionStatus.COMPLETED) {
             return
         }
@@ -206,7 +228,9 @@ class MainViewModel(
         historyRepository.saveCompletedResult(result)
         _resultState.value = result
         pendingStroopPrompts = emptyList()
+        pendingTrainingMode = null
         _showStroopFirstUseGuidance.value = false
+        _preStartUiState.value = PreStartUiState()
         refreshHomeState()
         _currentDestination.value = AppDestination.Result
     }

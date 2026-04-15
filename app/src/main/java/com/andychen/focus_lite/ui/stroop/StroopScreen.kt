@@ -4,15 +4,12 @@ import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -25,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.andychen.focus_lite.model.StroopAnswerStatus
 import com.andychen.focus_lite.model.StroopColor
 import com.andychen.focus_lite.model.StroopSession
 import com.andychen.focus_lite.model.StroopSessionStatus
@@ -45,53 +41,8 @@ fun StroopScreen(
 ) {
     if (showFirstUseGuidance && session.status == StroopSessionStatus.IDLE) {
         Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Top,
-        ) {
-            Text(
-                text = "Stroop 训练",
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "开始前先记住：按字体颜色作答，不看文字内容。",
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    Text(
-                        text = "例如：字是“红”，但显示为蓝色时，应点“蓝”。",
-                        modifier = Modifier.padding(top = 10.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    Text(
-                        text = "每题都有限时，超时会自动进入下一题。",
-                        modifier = Modifier.padding(top = 10.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Button(
-                        onClick = onStartRound,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp),
-                    ) {
-                        Text(text = "开始第一题")
-                    }
-                }
-            }
-            OutlinedButton(
-                onClick = onExitTraining,
-                modifier = Modifier.padding(top = 16.dp),
-            ) {
-                Text(text = "退出训练")
-            }
-        }
+            modifier = modifier.fillMaxSize(),
+        ) {}
         return
     }
 
@@ -100,10 +51,7 @@ fun StroopScreen(
             modifier = modifier
                 .fillMaxSize()
                 .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(text = "训练尚未开始")
-        }
+        ) {}
         return
     }
 
@@ -145,17 +93,7 @@ fun StroopScreen(
         verticalArrangement = Arrangement.Top,
     ) {
         Text(
-            text = "Stroop 训练",
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Text(
-            text = "第 ${session.currentPromptIndex + 1} / ${session.totalPrompts} 题 · 限时 ${promptTimeLimitMillis / 1000} 秒",
-            modifier = Modifier.padding(top = 12.dp),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Text(
-            text = "本题剩余 ${String.format(Locale.getDefault(), "%.1f", remainingTimeMillis / 1000f)} 秒",
-            modifier = Modifier.padding(top = 6.dp),
+            text = "${session.currentPromptIndex + 1}/${session.totalPrompts} · ${String.format(Locale.getDefault(), "%.1f", remainingTimeMillis / 1000f)} 秒",
             style = MaterialTheme.typography.bodyMedium,
         )
         OutlinedButton(
@@ -163,20 +101,6 @@ fun StroopScreen(
             modifier = Modifier.padding(top = 12.dp),
         ) {
             Text(text = "退出训练")
-        }
-        session.lastAnswerStatus?.let { answerStatus ->
-            if (answerStatus != StroopAnswerStatus.CORRECT) {
-                Text(
-                    text = if (answerStatus == StroopAnswerStatus.TIMEOUT) {
-                        "上一题已超时，继续下一题。"
-                    } else {
-                        "上一题答错了，继续下一题。"
-                    },
-                    modifier = Modifier.padding(top = 8.dp),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
         }
         Text(
             text = prompt.word.label,
@@ -186,7 +110,6 @@ fun StroopScreen(
             color = prompt.inkColor.toComposeColor(),
             style = MaterialTheme.typography.displayMedium,
         )
-        Spacer(modifier = Modifier.height(12.dp))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -234,10 +157,7 @@ fun StroopScreen(
                 }
             },
             title = {
-                Text(text = "退出本轮训练？")
-            },
-            text = {
-                Text(text = "退出后本次训练不会计入成绩，也不会进入历史记录。")
+                Text(text = "退出训练？")
             },
         )
     }

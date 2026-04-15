@@ -12,6 +12,8 @@ import com.andychen.focus_lite.model.TrainingMode
 import com.andychen.focus_lite.model.TrainingResult
 import com.andychen.focus_lite.ui.home.HomeScreen
 import com.andychen.focus_lite.ui.home.HomeUiState
+import com.andychen.focus_lite.ui.prestart.PreStartScreen
+import com.andychen.focus_lite.ui.prestart.PreStartUiState
 import com.andychen.focus_lite.ui.result.ResultScreen
 import com.andychen.focus_lite.ui.schulte.SchulteScreen
 import com.andychen.focus_lite.ui.stroop.StroopScreen
@@ -20,13 +22,14 @@ import com.andychen.focus_lite.ui.stroop.StroopScreen
 fun FocusLiteApp(
     currentDestination: AppDestination,
     homeUiState: HomeUiState,
+    preStartUiState: PreStartUiState,
     schulteSession: SchulteSession,
     stroopSession: StroopSession,
     showStroopFirstUseGuidance: Boolean,
     resultState: TrainingResult?,
     onNavigateToSchulte: () -> Unit,
     onNavigateToStroop: () -> Unit,
-    onStartStroopRound: () -> Unit,
+    onStartTraining: () -> Unit,
     onSchulteNumberClick: (Int) -> Unit,
     onStroopAnswer: (StroopColor) -> Unit,
     onStroopPromptTimeout: (Int) -> Unit,
@@ -44,6 +47,13 @@ fun FocusLiteApp(
                 modifier = Modifier.padding(innerPadding),
             )
 
+            AppDestination.PreStart -> PreStartScreen(
+                uiState = preStartUiState,
+                onStartTraining = onStartTraining,
+                onBack = onNavigateToHome,
+                modifier = Modifier.padding(innerPadding),
+            )
+
             AppDestination.Schulte -> SchulteScreen(
                 session = schulteSession,
                 onNumberClick = onSchulteNumberClick,
@@ -55,7 +65,7 @@ fun FocusLiteApp(
                 session = stroopSession,
                 showFirstUseGuidance = showStroopFirstUseGuidance,
                 promptTimeLimitMillis = MainViewModel.DEFAULT_STROOP_PROMPT_TIME_LIMIT_MILLIS,
-                onStartRound = onStartStroopRound,
+                onStartRound = onStartTraining,
                 onAnswer = onStroopAnswer,
                 onPromptTimeout = onStroopPromptTimeout,
                 onExitTraining = onNavigateToHome,

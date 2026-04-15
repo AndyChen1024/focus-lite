@@ -115,6 +115,13 @@ hooks:
     description: Auto-commit after task generation
     condition: null
   after_implement:
+  - extension: compile
+    command: speckit.compile.verify
+    enabled: true
+    optional: false
+    prompt: null
+    description: Block implementation completion until :app:compileDebugKotlin passes
+    condition: null
   - extension: git
     command: speckit.git.commit
     enabled: true

@@ -202,6 +202,7 @@ Do not force a workflow switch just because the workflow exists.
 - Keep diffs small and reviewable.
 - Make architectural changes incrementally.
 - Run tests, lint, and relevant verification after changes.
+- After every implementation task and again before any implementation commit, run the Compile Verification Hook via `.specify/extensions/compile/scripts/bash/verify-compile.sh`; if `:app:compileDebugKotlin` fails, the task is not complete and no further implementation or commit may proceed.
 - Do not add dependencies unless the user approves.
 - Escalate before changing user interface direction or visible interaction behavior.
 - Escalate before changing or expanding the data model.
@@ -223,6 +224,7 @@ Before claiming completion:
 - run the relevant tests
 - run lint if available for the touched code
 - run build or typecheck if the change warrants it
+- for implementation work, treat `.specify/extensions/compile/scripts/bash/verify-compile.sh` and `./gradlew :app:compileDebugKotlin` as blocking verification before moving to the next task or committing
 - read the command output and confirm success
 - call out any verification that could not be run
 

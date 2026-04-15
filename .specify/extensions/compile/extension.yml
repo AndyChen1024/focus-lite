@@ -1,0 +1,33 @@
+schema_version: "1.0"
+
+extension:
+  id: compile
+  name: "Compile Verification Hook"
+  version: "1.0.0"
+  description: "Mandatory Android compile verification for implementation tasks and pre-commit validation"
+  author: focus-lite
+  license: Proprietary
+
+requires:
+  speckit_version: ">=0.2.0"
+  tools:
+    - name: ./gradlew
+      required: true
+
+provides:
+  commands:
+    - name: speckit.compile.verify
+      file: commands/speckit.compile.verify.md
+      description: "Run compileDebugKotlin (and optionally assembleDebug) as a blocking implementation verification hook"
+
+hooks:
+  after_implement:
+    command: speckit.compile.verify
+    optional: false
+    description: "Block implementation completion until :app:compileDebugKotlin passes"
+
+tags:
+  - "compile"
+  - "verification"
+  - "android"
+  - "kotlin"

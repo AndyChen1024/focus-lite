@@ -44,9 +44,7 @@ fun SchulteScreen(
         Box(
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
-        ) {
-            Text(text = "训练尚未开始")
-        }
+        ) {}
         return
     }
 
@@ -74,32 +72,14 @@ fun SchulteScreen(
             .padding(16.dp),
     ) {
         Text(
-            text = "按顺序点击 1 到 25",
-            style = MaterialTheme.typography.titleLarge,
-        )
-        Text(
-            text = "当前应点击：${session.nextExpectedNumber}",
-            modifier = Modifier.padding(top = 12.dp),
+            text = "当前目标：${session.nextExpectedNumber}",
             style = MaterialTheme.typography.headlineSmall,
-        )
-        Text(
-            text = "错误次数：${session.errorCount}",
-            modifier = Modifier.padding(top = 8.dp),
-            style = MaterialTheme.typography.bodyLarge,
         )
         OutlinedButton(
             onClick = { showExitDialog = true },
             modifier = Modifier.padding(top = 12.dp),
         ) {
             Text(text = "退出训练")
-        }
-        if (session.lastTapWasIncorrect) {
-            Text(
-                text = "刚刚点错了，继续按顺序找下一个数字。",
-                modifier = Modifier.padding(top = 8.dp),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(5),
@@ -162,10 +142,7 @@ fun SchulteScreen(
                 }
             },
             title = {
-                Text(text = "退出本轮训练？")
-            },
-            text = {
-                Text(text = "退出后本次训练不会计入成绩，也不会进入历史记录。")
+                Text(text = "退出训练？")
             },
         )
     }
