@@ -212,3 +212,10 @@ Not-tested: <known gaps in verification>
 - Keep stable principles separate from temporary project decisions.
 - If a document becomes outdated, simplify or redirect it instead of leaving contradictory copies behind.
 - If future product direction changes, update the product truth first, then align this contract and the supporting docs.
+
+## Active Technologies
+- Kotlin on Android, Java 11 compatibility, Jetpack Compose UI + AndroidX Activity Compose, Material 3, Lifecycle/ViewModel, Kotlin coroutines `StateFlow` (005-ai-native-architecture-alignment)
+- `SharedPreferences` through `SharedPrefsHistoryDataSource` and `HistoryRepository` (005-ai-native-architecture-alignment)
+
+## Recent Changes
+- 005-ai-native-architecture-alignment: Added Kotlin on Android, Java 11 compatibility, Jetpack Compose UI + AndroidX Activity Compose, Material 3, Lifecycle/ViewModel, Kotlin coroutines `StateFlow`
