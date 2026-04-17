@@ -11,6 +11,7 @@ import com.andychen.focus_lite.model.StroopSessionStatus
 import com.andychen.focus_lite.model.TrainingMode
 import com.andychen.focus_lite.model.TrainingResult
 import com.andychen.focus_lite.ui.home.HomeRecentResultUiState
+import com.andychen.focus_lite.ui.home.HomeTrainingEntryUiState
 import com.andychen.focus_lite.ui.home.HomeUiState
 import com.andychen.focus_lite.ui.prestart.PreStartUiState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -245,6 +246,7 @@ class MainViewModel(
     private fun buildHomeUiState(): HomeUiState {
         val baseState = historyRepository.getHomeUiState()
         return baseState.copy(
+            trainingEntries = buildTrainingEntries(baseState.canStartTraining),
             recentResultItems = baseState.recentResults.map { result ->
                 HomeRecentResultUiState(
                     completedAtMillis = result.completedAtMillis,
@@ -271,6 +273,21 @@ class MainViewModel(
         }
     }
 }
+
+private fun buildTrainingEntries(canStartTraining: Boolean): List<HomeTrainingEntryUiState> = listOf(
+    HomeTrainingEntryUiState(
+        mode = TrainingMode.SCHULTE,
+        title = "舒尔特训练",
+        subtitle = "视觉搜索",
+        isEnabled = canStartTraining,
+    ),
+    HomeTrainingEntryUiState(
+        mode = TrainingMode.STROOP,
+        title = "Stroop 训练",
+        subtitle = "颜色判断",
+        isEnabled = canStartTraining,
+    ),
+)
 
 private fun formatDateTime(timestampMillis: Long): String {
     return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
