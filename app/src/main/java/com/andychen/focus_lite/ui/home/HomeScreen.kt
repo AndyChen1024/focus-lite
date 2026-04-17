@@ -15,13 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.andychen.focus_lite.model.TrainingMode
-import com.andychen.focus_lite.model.TrainingResult
-import java.text.DateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun HomeScreen(
@@ -30,6 +25,9 @@ fun HomeScreen(
     onStartStroop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val schulteEntry = uiState.trainingEntries.firstOrNull { it.mode == TrainingMode.SCHULTE }
+    val stroopEntry = uiState.trainingEntries.firstOrNull { it.mode == TrainingMode.STROOP }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -39,75 +37,45 @@ fun HomeScreen(
     ) {
         Text(
             text = "今日训练",
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.titleMedium,
         )
-        if (uiState.emphasizePrimaryActions) {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = uiState.primaryEntryTitle,
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    Text(
-                        text = uiState.primaryEntryHint,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp),
-                        textAlign = TextAlign.Start,
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
-            }
-        }
 
         TrainingEntryCard(
-            title = "舒尔特训练",
-            description = "按 1 到 25 顺序点击，快速进入一轮专注训练。",
-            buttonLabel = "开始舒尔特训练",
-            enabled = uiState.canStartTraining,
+            title = schulteEntry?.title ?: "舒尔特训练",
+            subtitle = schulteEntry?.subtitle ?: "视觉搜索",
+            enabled = schulteEntry?.isEnabled ?: uiState.canStartTraining,
             onClick = onStartSchulte,
             modifier = Modifier.padding(top = 16.dp),
         )
         TrainingEntryCard(
-            title = "Stroop 训练",
-            description = "按字体颜色作答，训练抑制控制和切换节奏。",
-            buttonLabel = "开始 Stroop 训练",
-            enabled = uiState.canStartTraining,
+            title = stroopEntry?.title ?: "Stroop 训练",
+            subtitle = stroopEntry?.subtitle ?: "颜色判断",
+            enabled = stroopEntry?.isEnabled ?: uiState.canStartTraining,
             onClick = onStartStroop,
             modifier = Modifier.padding(top = 12.dp),
         )
 
         Spacer(modifier = Modifier.height(28.dp))
         Text(
-            text = "最近表现",
+            text = "最近记录",
             style = MaterialTheme.typography.titleMedium,
         )
         Spacer(modifier = Modifier.height(12.dp))
 
-        LatestResultCard(latestResult = uiState.latestResult)
-
-        Spacer(modifier = Modifier.height(20.dp))
-        Text(
-            text = "最近 7 次记录",
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        if (uiState.recentResults.isEmpty()) {
+        if (uiState.recentResultItems.isEmpty()) {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "还没有训练记录。先开始一轮训练，最近记录会显示在这里。",
+                    text = "暂无记录",
                     modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
         } else {
-            uiState.recentResults.forEach { result ->
-                RecentResultItem(result = result)
-                Spacer(modifier = Modifier.height(10.dp))
+            uiState.recentResultItems.forEachIndexed { index, item ->
+                RecentResultItem(item = item)
+                if (index != uiState.recentResultItems.lastIndex) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
             }
         }
     }
@@ -116,8 +84,7 @@ fun HomeScreen(
 @Composable
 private fun TrainingEntryCard(
     title: String,
-    description: String,
-    buttonLabel: String,
+    subtitle: String,
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -129,8 +96,8 @@ private fun TrainingEntryCard(
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(
-                text = description,
-                modifier = Modifier.padding(top = 8.dp),
+                text = subtitle,
+                modifier = Modifier.padding(top = 6.dp),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Button(
@@ -140,88 +107,25 @@ private fun TrainingEntryCard(
                     .fillMaxWidth()
                     .padding(top = 16.dp),
             ) {
-                Text(text = buttonLabel)
+                Text(text = "开始")
             }
         }
     }
 }
 
 @Composable
-private fun LatestResultCard(latestResult: TrainingResult?) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        if (latestResult == null) {
-            Text(
-                text = "完成第一次训练后，这里会显示你刚刚完成的结果。",
-                modifier = Modifier.padding(16.dp),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        } else {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "最近一次：${latestResult.mode.toDisplayName()} · ${latestResult.toPrimarySummary()}",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = latestResult.toSecondarySummary(),
-                    modifier = Modifier.padding(top = 8.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Text(
-                    text = formatDateTime(latestResult.completedAtMillis),
-                    modifier = Modifier.padding(top = 8.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun RecentResultItem(result: TrainingResult) {
+private fun RecentResultItem(item: HomeRecentResultUiState) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = formatDateTime(result.completedAtMillis),
+                text = item.title,
                 style = MaterialTheme.typography.titleSmall,
             )
             Text(
-                text = "${result.mode.toDisplayName()} · ${result.toPrimarySummary()} · 错误 ${result.errorCount} 次",
+                text = "${item.summary} · ${item.errorText}",
                 modifier = Modifier.padding(top = 6.dp),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
     }
-}
-
-private fun formatDuration(durationMillis: Long): String {
-    val seconds = durationMillis / 1000f
-    return String.format(Locale.getDefault(), "%.1f 秒", seconds)
-}
-
-private fun formatAccuracy(accuracyPercent: Float): String {
-    return String.format(Locale.getDefault(), "%.0f%%", accuracyPercent)
-}
-
-private fun formatReactionTime(reactionTimeMillis: Long): String {
-    return "$reactionTimeMillis ms"
-}
-
-private fun formatDateTime(timestampMillis: Long): String {
-    return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-        .format(Date(timestampMillis))
-}
-
-private fun TrainingMode.toDisplayName(): String = when (this) {
-    TrainingMode.SCHULTE -> "舒尔特"
-    TrainingMode.STROOP -> "Stroop"
-}
-
-private fun TrainingResult.toPrimarySummary(): String = when (mode) {
-    TrainingMode.SCHULTE -> "用时 ${formatDuration(durationMillis ?: 0L)}"
-    TrainingMode.STROOP -> "正确率 ${formatAccuracy(accuracyPercent ?: 0f)}"
-}
-
-private fun TrainingResult.toSecondarySummary(): String = when (mode) {
-    TrainingMode.SCHULTE -> "错误次数：$errorCount"
-    TrainingMode.STROOP -> "平均反应：${formatReactionTime(averageReactionTimeMillis ?: 0L)} · 错误次数：$errorCount"
 }

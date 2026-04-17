@@ -3,6 +3,28 @@
 > 一个还在打磨中的轻量专注力训练 Android App。  
 > 先把最小可用版本做出来，再一点点补完整。
 
+## 文档入口 / Reading Order
+
+无论是 AI 工具、未来维护者，还是临时协作者，进入仓库后都先按这个顺序读：
+
+1. `docs/专注一下App-MVP产品方案(PM版).md` — 唯一产品真相
+2. `AGENTS.md` — 项目级 AI 执行合同
+3. `docs/ai/README.md` — AI 文档索引与阅读路径
+4. `docs/architecture/android-architecture-baseline.md` — 当前 Android 架构基线
+5. `docs/ai/spec-kit-workflow.md` — 本项目 spec-kit / SDD 工作方式
+6. `specs/FEATURE_WORKFLOW.md` — feature 收口与切换规则
+7. 当前 active feature：`.specify/feature.json` 指向的 `specs/<feature-id>/`
+
+如果这些来源之间出现冲突，以 `docs/专注一下App-MVP产品方案(PM版).md` 和 `AGENTS.md` 为先。
+
+## AI 文档层级
+
+- `AGENTS.md`：稳定执行规则、边界与输出偏好
+- `docs/ai/`：AI 协作方式、提示模板、spec-kit 工作流
+- `docs/architecture/`：当前架构基线与未来 KMP 抽取说明
+- `docs/project/`：术语表与当前项目决策
+- `specs/`：feature 级执行工件，不是全局产品真相
+
 ## 项目简介
 
 这个项目主要是我自己的产品尝试，也是一次比较务实的 Android MVP 实践。
@@ -28,23 +50,20 @@
 
 ## 当前实现状态
 
-目前已经搭起了一个可运行的 Compose 壳子，先把最基础的训练闭环跑通了。
+当前仓库已具备可运行的 MVP 基线，并在此基础上继续做结构与体验收口。
 
-已经完成：
+当前基线包括：
 
-- [x] 单 Activity Jetpack Compose 应用结构
-- [x] 首页 → 舒尔特训练 → 结果页的基础流程
-- [x] 舒尔特 5×5 数字随机打乱
-- [x] 顺序点击、计时、错误次数统计
-- [x] `ViewModel + StateFlow` 的基础状态驱动
-- [x] 基础 Gradle 构建、Lint、单元测试任务可运行
+- 单模块 Jetpack Compose Android 应用
+- Home / Schulte / Stroop / Result / recent 7-item history 五个既有 MVP 区域
+- `ViewModel + StateFlow` 驱动的状态管理
+- 本地历史记录读写与基础结果闭环
 
-还没做完的部分：
+当前活跃文档工作区：
 
-- [ ] 斯特鲁普训练
-- [ ] 历史记录（最近 7 条）
-- [ ] 本地持久化与仓储层
-- [ ] 更贴近产品稿的结果反馈文案与进步展示
+- active feature 以 `.specify/feature.json` 为准
+- 当前 active feature 为 `specs/004-mvp-ux-refinement/`
+- 该 feature 用于结构与交互优化，不用于扩展功能范围
 
 ## 技术方案
 
@@ -111,7 +130,13 @@ focus-lite/
 │   │       └── theme/
 │   └── build.gradle.kts
 ├── docs/
+│   ├── ai/
+│   ├── architecture/
+│   ├── project/
 │   └── 专注一下App-MVP产品方案(PM版).md
+├── specs/
+│   ├── FEATURE_WORKFLOW.md
+│   └── 004-mvp-ux-refinement/
 ├── gradle/libs.versions.toml
 └── settings.gradle.kts
 ```
@@ -128,18 +153,23 @@ focus-lite/
 
 ## 后续计划
 
-下一阶段大概会按这个顺序往前推进：
+后续优先级不再由 README 口头维护，而是以下列来源为准：
 
-1. 完成 Stroop 训练闭环
-2. 增加训练结果的轻量成就反馈
-3. 引入最近 7 条训练历史
-4. 补齐本地存储与更清晰的数据边界
-5. 增加与当前 MVP 行为匹配的测试
+1. `docs/专注一下App-MVP产品方案(PM版).md`
+2. `AGENTS.md`
+3. `docs/ai/spec-kit-workflow.md`
+4. 当前 active feature 的 `spec.md / plan.md / tasks.md`
+
+如果要开始新的 spec cycle，先确认 `specs/FEATURE_WORKFLOW.md` 和 `.specify/feature.json` 一致。
 
 ## 参考文档
 
 - 产品方案：`docs/专注一下App-MVP产品方案(PM版).md`
-- Agent / 项目执行约束：`AGENTS.md`
+- 项目执行合同：`AGENTS.md`
+- AI 文档索引：`docs/ai/README.md`
+- Android 架构基线：`docs/architecture/android-architecture-baseline.md`
+- spec-kit / SDD 工作流：`docs/ai/spec-kit-workflow.md`
+- feature 收口规则：`specs/FEATURE_WORKFLOW.md`
 
 ## 备注
 

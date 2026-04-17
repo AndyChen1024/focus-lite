@@ -5,226 +5,176 @@ IF BLOCKED, TRY AN ALTERNATIVE APPROACH. ONLY ASK WHEN TRULY AMBIGUOUS OR DESTRU
 USE CODEX NATIVE SUBAGENTS FOR INDEPENDENT PARALLEL SUBTASKS WHEN THAT IMPROVES THROUGHPUT. THIS IS COMPLEMENTARY TO OMX TEAM MODE.
 <!-- END AUTONOMY DIRECTIVE -->
 
-# focus-lite Project Contract
+# focus-lite AI Execution Contract
 
-This `AGENTS.md` is the top-level operating contract for `/Users/andy/ai/projects/focus-lite` and every child path under it.
+This `AGENTS.md` is the project-wide execution contract for `/Users/andy/ai/projects/focus-lite` and every child path under it.
 
-## Role & Intent
+## Project North Star
 
-`focus-lite` is an Android app for a lightweight focus-training MVP.
+在严格遵循 Now in Android 架构思路的前提下，把这个 Android MVP 做成一个将来可向 KMP 演进的干净起点。
 
-The current project state is a single-module Jetpack Compose shell. The immediate priority is to turn that shell into a runnable, testable MVP that matches the product described in `docs/专注一下App-MVP产品方案(PM版).md`.
+Interpretation for execution:
 
-Use `/Users/andy/projects/nowinandroid` only as an Android architecture reference. Borrow its official best practices around modularization, layering, UDF + Flow, offline-first data access, and `feature api/impl` patterns, but scale them down aggressively for MVP reality.
+- Android-first now, KMP-later when seams are real
+- keep the codebase clean enough for future extraction
+- do not sacrifice current Android clarity for speculative multiplatform structure
 
-Current project note: prioritize rapid MVP delivery of the core features. Dependency injection must not introduce new dependencies yet.
+## Project Reality
 
-## Product Source Of Truth
+- Product type: lightweight focus-training Android MVP
+- Current implementation shape: single-module Jetpack Compose app
+- Current product scope: Home, Schulte training, Stroop training, Result page, recent 7-item history
+- Current architecture direction: Now in Android principles, scaled down to MVP size
 
-There is exactly one product source of truth:
+## Product And Documentation Truth Order
 
-- `docs/专注一下App-MVP产品方案(PM版).md`
+Use this order whenever sources disagree:
 
-Do not treat the current repository code, old `AGENTS.md`, or `nowinandroid` business behavior as product truth.
+1. Product truth: `docs/专注一下App-MVP产品方案(PM版).md`
+2. Project execution contract: `AGENTS.md`
+3. AI doc index: `docs/ai/README.md`
+4. Current architecture baseline: `docs/architecture/android-architecture-baseline.md`
+5. Current feature workflow: `docs/ai/spec-kit-workflow.md` and `specs/FEATURE_WORKFLOW.md`
+6. Active feature artifacts under `specs/<feature-id>/`
+7. Existing code
 
-## Current MVP Scope
+Do not treat old implementation details as product truth.
 
-Current implementation scope is limited to these five areas:
+## Master Rules
 
-1. Home
-2. Schulte table training
-3. Stroop test
-4. Result page
-5. Recent 7-item history
+- Stay inside the current five-area MVP scope unless the user explicitly expands scope.
+- Do not add features in documentation or implementation rounds unless asked.
+- Do not introduce new dependencies without user approval.
+- Do not introduce Hilt or Dagger without user approval.
+- Do not change visible UI direction or interaction behavior without user approval.
+- Do not change or expand the data model without user approval.
+- Never place non-trivial business logic inside composables.
+- Keep Android-specific APIs isolated where practical.
+- Prefer small, reviewable, reversible changes.
+- Prefer direct evidence over assumptions.
 
-Stay inside the product boundaries described in `docs/专注一下App-MVP产品方案(PM版).md`, including:
+## NIA Alignment Rules
 
-- low-friction daily usage
-- instant feedback after each training session
-- visible progress
-- simple UI
-- no speculative feature expansion
+Follow Now in Android principles proportionally, not dogmatically:
 
-## Out Of Scope
-
-The following are explicitly out of scope in the current phase:
-
-- Any generative AI or LLM feature
-- AI recommendation systems
-- Chat, assistant, prompt, model, inference, or agent-facing product features
-- Multi-platform sync
-- Complex analytics dashboards
-- Difficulty systems beyond the MVP spec
-- Premature architecture work that does not help the current MVP ship
-- Full `nowinandroid` parity
-
-`nowinandroid` is an Android architecture reference only. It is not a product reference and not a generative AI sample for this project.
-
-## Architecture Reference
-
-Follow Android best practices inspired by `/Users/andy/projects/nowinandroid`, especially:
-
-- `data` / `domain` / `ui` layering
+- clear layering over ad-hoc mixing
+- ViewModel as screen state holder
+- state-driven UI via `StateFlow` or equivalent
 - unidirectional data flow
-- `Flow` / `StateFlow` driven state
+- separation of UI / state / business logic
 - repository-first data access
-- offline-first thinking
-- `feature api/impl` modular patterns when justified
-- testable ViewModel and repository boundaries
+- feature boundaries only when they become real
 
-Apply those patterns at MVP scale. Prefer the smallest structure that keeps the project understandable, testable, and incrementally evolvable.
+For this project, “aligned with NIA” means “same architectural thinking, aggressively reduced to MVP scale”.
 
-## Operating Principles
+## Android-First / KMP-Later Guidance
 
-- Default to direct execution. Prefer solo implementation over orchestration-heavy workflows.
-- Use the lightest process that preserves correctness.
-- Treat `docs/专注一下App-MVP产品方案(PM版).md` as binding scope.
-- Prefer shipping the MVP over perfect architecture.
-- Keep the MVP dependency footprint minimal. Hilt is a future direction, not a current default.
-- Prefer evidence over assumption. Verify before claiming completion.
-- Keep changes small, reviewable, and reversible.
+- Optimize for clean Android delivery first.
+- Do not create speculative shared modules just to look KMP-ready.
+- Keep pure Kotlin business rules platform-light where practical.
+- Keep `Context`, `SharedPreferences`, Android resources, and other Android APIs away from business logic when possible.
+- Extract KMP candidates only after behavior stabilizes and tests justify it.
+
+See `docs/architecture/kmp-migration-notes.md` before proposing shared extraction.
+
+## Do Now / Do Later Principle
+
+When in doubt, split work into:
+
+- **Do now**: required for current MVP clarity, correctness, testability, or delivery
+- **Do later**: helpful but not yet justified by current scope
+
+Default to shipping the smallest correct solution now.
+Document deferred ideas instead of half-building them.
+
+## Working Style
+
+- Act as a constrained Android architecture collaborator, not a free-style coder.
+- Prefer incremental change over big rewrites.
+- Prefer maintainability and explicit reasoning over cleverness.
+- Use documentation-first thinking for anything that changes behavior, architecture direction, or execution rules.
 - Reuse existing patterns before adding new abstractions.
-- Prefer deletion over addition when simplifying.
-- Use official documentation or the `nowinandroid` reference docs when architecture questions arise.
+- Keep the repository understandable for future AI tools and future humans.
 
-### Pressure Pass Rules
+## Documentation-First And Spec-Driven Expectations
 
-- Default directly to coding, testing, and verification when the task is already clear.
-- Use heavier workflows such as `$ralplan`, `$team`, or `$ralph` only when complexity genuinely rises:
-  - architecture reshaping
-  - cross-module coordination
-  - new dependency decisions
-  - explicit user request for planning or orchestration
-- Do not let process or planning dominate delivery.
-- Do not overfit the codebase to `nowinandroid` before the MVP works.
-- Optimize for "runnable, testable, iterable MVP" first.
+- If a task changes product behavior, architecture direction, or workflow rules, update the relevant docs/specs first or alongside the code.
+- If a task is documentation-only, keep code unchanged unless a doc fix requires a code reference correction.
+- For feature work, use the spec artifacts under `specs/` as the execution spine.
+- Avoid duplicated explanations across docs. Prefer one canonical explanation plus cross-references.
+- Record durable temporary decisions in `docs/project/decision-log.md`.
+- Record stable terminology in `docs/project/glossary.md`.
 
-## Constraints
+## Current Architecture Baseline
 
-- The only product truth is `docs/专注一下App-MVP产品方案(PM版).md`.
-- Current scope is limited to Home, Schulte table, Stroop test, Result page, and recent 7-item history.
-- No generative AI, LLM, or model-backed feature is allowed in the current phase.
-- `nowinandroid` is an architecture reference, not product truth and not AI guidance.
-- New dependencies require user escalation.
-- Hilt and Dagger require user escalation before any plugin, library, or framework code is added.
-- UI direction changes and data model changes require user escalation.
-- Modularization must remain incremental and MVP-scale.
+Current baseline assumptions:
 
-## Module And Layering Guidance
+- stay single-module unless a real boundary justifies extraction
+- use manual wiring / constructor injection for now
+- keep repository boundaries explicit
+- keep screen state owned by ViewModels
+- keep composables focused on rendering and event forwarding
 
-Start from the current single-module Compose shell and evolve incrementally.
+See `docs/architecture/android-architecture-baseline.md` for the current baseline and allowed next steps.
 
-Allowed autonomous choices:
+## Spec-Kit / SDD Expectations
 
-- stay single-module temporarily if that is the fastest correct path
-- extract a minimal `core:*` or `feature:*` module only when the current module starts to blur boundaries or block maintainability
-- introduce `feature api/impl` only when a feature boundary is real enough to justify it
+Use `docs/ai/spec-kit-workflow.md` for the project workflow.
 
-Required constraints:
+Key rules:
 
-- do not over-modularize for hypothetical future needs
-- do not extract multiple modules at once without strong justification
-- prefer incremental structural steps that are easy to review
-
-Preferred layering behavior:
-
-- `ui`: screens, composables, UI state, user events
-- `domain`: use cases only when they remove duplication or clarify business rules
-- `data`: repositories, persistence, mapping, local source-of-truth behavior
-
-For MVP, "offline-first" means local persistence and local read paths should be preferred where practical, especially for training history and derived progress views, even if there is no remote backend yet.
-
-## Data And State Rules
-
-- Use UDF for screen state.
-- ViewModels should expose `StateFlow` or equivalent reactive state.
-- Repositories should be the public access point for app data.
-- Reads should prefer reactive streams over snapshots when the state is expected to evolve.
-- Writes should be explicit and scoped.
-- Keep models simple and aligned with the current MVP spec.
-
-## Dependency Injection Strategy
-
-Long-term direction:
-
-- `nowinandroid`-style Hilt-based dependency injection is the recommended future direction for repositories, use cases, and ViewModels.
-
-Current strict constraint:
-
-- Before adding Hilt to `focus-lite`, the agent must escalate and obtain explicit user confirmation.
-
-Allowed during the current MVP phase:
-
-- constructor injection
-- manual instance wiring
-- a simple service locator if it stays small and local
-
-Forbidden without user approval:
-
-- adding the Hilt Gradle plugin
-- adding `hilt-android`
-- adding any Dagger or Hilt dependency
-- introducing Dagger/Hilt framework code
+- product truth lives outside the spec workflow
+- spec artifacts define the current feature lane
+- `specs/FEATURE_WORKFLOW.md` controls feature closure hygiene
+- do not keep growing a closed feature
+- use docs-first updates when clarifying intent, boundaries, or acceptance rules
 
 ## Decision Boundaries
 
-Agents may decide without asking again:
+Agents may decide autonomously:
 
-- the minimum reasonable module split for the MVP
+- the smallest correct implementation path inside current scope
 - whether to stay single-module for now
-- whether to extract a minimal `core:*` or `feature:*` module once justified
-- whether a use case is necessary or whether logic can stay in a repository or ViewModel
-- the smallest correct implementation path that stays inside the product spec
+- whether a use case is needed or logic can remain in repository / ViewModel
+- how to improve documentation hierarchy and clarity without changing product scope
+- how to reduce duplication across docs
 
 Agents must escalate before proceeding when a change would:
 
-- affect user interface direction or visible interaction behavior
+- affect visible UI direction or interaction behavior
 - change or expand the data model
 - introduce a new dependency
 - introduce Hilt or Dagger
 - expand scope beyond the five MVP areas
-- add any AI, LLM, or model-backed feature
+- add AI / LLM / model-backed product behavior
 
-## Workflow Preference
+## Output Format Preference
 
-Preferred mode order:
+Unless the user asks otherwise, final reports should include:
 
-1. Direct solo execution
-2. `$deep-interview` only when requirements are unclear
-3. `$ralplan` only when meaningful architecture or dependency tradeoffs need review
-4. `$team` only when multiple independent lanes justify coordination
-5. `$ralph` when persistence and strict verification are needed
+1. summary of files created or updated
+2. why each file exists
+3. open questions or assumptions
+4. suggested next step
+5. verification performed
+6. remaining risks
 
-Do not force a workflow switch just because the workflow exists.
-
-## Working Agreements
-
-- Keep diffs small and reviewable.
-- Make architectural changes incrementally.
-- Run tests, lint, and relevant verification after changes.
-- Do not add dependencies unless the user approves.
-- Escalate before changing user interface direction or visible interaction behavior.
-- Escalate before changing or expanding the data model.
-- Do not add Hilt or Dagger unless the user explicitly approves.
-- Do not add AI or LLM code in the current phase.
-- Do not create future-looking modules that the MVP does not need yet.
-- When cleaning up or refactoring, preserve behavior first.
-- If behavior is not already protected, add tests before risky cleanup.
-- Final reports must include:
-  - changed files
-  - simplifications made
-  - remaining risks
+Keep reports concise and execution-oriented.
 
 ## Verification
 
-Before claiming completion:
+For documentation rounds:
 
-- confirm the work still matches `docs/专注一下App-MVP产品方案(PM版).md`
-- run the relevant tests
-- run lint if available for the touched code
-- run build or typecheck if the change warrants it
-- read the command output and confirm success
-- call out any verification that could not be run
+- verify file paths and cross-references
+- verify wording does not conflict with the product truth
+- verify duplicated guidance is reduced rather than multiplied
+
+For implementation rounds:
+
+- run relevant tests and lint where appropriate
+- after each implementation task and again before any implementation commit, run `.specify/extensions/compile/scripts/bash/verify-compile.sh`
+- treat `./gradlew :app:compileDebugKotlin` as blocking verification
+- do not claim completion without reading the command output
 
 ## Commit Protocol
 
@@ -244,16 +194,28 @@ Tested: <what was verified>
 Not-tested: <known gaps in verification>
 ```
 
+## Documentation Map
+
+- `docs/ai/README.md`: entry point for AI-facing docs
+- `docs/ai/ai-native-playbook.md`: execution model for AI collaboration
+- `docs/ai/ai-friendly-architecture.md`: coding and review rules for AI assistants
+- `docs/ai/prompt-templates.md`: reusable prompts for future work
+- `docs/ai/spec-kit-workflow.md`: project SDD / spec-kit workflow
+- `docs/architecture/android-architecture-baseline.md`: current Android architecture baseline
+- `docs/architecture/kmp-migration-notes.md`: future extraction notes, not a current mandate
+- `docs/project/glossary.md`: stable project terms
+- `docs/project/decision-log.md`: temporary but active project decisions
+
 ## Notes For Future Agents
 
-- The current old guidance was intentionally replaced because it was too OMX-centric and not product-accurate.
-- If future product direction changes, update this file only after first updating the actual product source of truth.
-- If a future phase explicitly introduces AI features, update both the product spec and this contract before implementing them.
+- This repository is building a reusable AI-assisted execution system, not just app code.
+- Keep stable principles separate from temporary project decisions.
+- If a document becomes outdated, simplify or redirect it instead of leaving contradictory copies behind.
+- If future product direction changes, update the product truth first, then align this contract and the supporting docs.
 
 ## Active Technologies
-- Kotlin 2.2.10 + Java 11 + AndroidX Activity Compose, Lifecycle Runtime KTX, Compose BOM, Material 3；当前阶段不新增运行时依赖 (002-focus-training-mvp)
-- Android 本地 `SharedPreferences` 持久化最近 7 条舒尔特训练结果，由仓储层统一读写 (002-focus-training-mvp)
-- 继续沿用本地 `SharedPreferences` 训练记录存储；本轮不修改持久化结构 (003-ux-acceptance-fixes)
+- Kotlin on Android, Java 11 compatibility, Jetpack Compose UI + AndroidX Activity Compose, Material 3, Lifecycle/ViewModel, Kotlin coroutines `StateFlow` (005-ai-native-architecture-alignment)
+- `SharedPreferences` through `SharedPrefsHistoryDataSource` and `HistoryRepository` (005-ai-native-architecture-alignment)
 
 ## Recent Changes
-- 002-focus-training-mvp: Added Kotlin 2.2.10 + Java 11 + AndroidX Activity Compose, Lifecycle Runtime KTX, Compose BOM, Material 3；当前阶段不新增运行时依赖
+- 005-ai-native-architecture-alignment: Added Kotlin on Android, Java 11 compatibility, Jetpack Compose UI + AndroidX Activity Compose, Material 3, Lifecycle/ViewModel, Kotlin coroutines `StateFlow`
