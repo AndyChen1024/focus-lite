@@ -6,7 +6,7 @@
 ## Alignment Note
 
 This plan is implementation scaffolding for the active `004` feature.
-It inherits global constraints from `AGENTS.md` and workflow rules from `docs/ai/spec-kit-workflow.md`.
+It inherits global constraints from `AGENTS.md` and workflow rules from `docs/ai/spec-workflow.md`.
 If this plan ever conflicts with the product truth or project-wide AI contract, update the plan instead of overriding those sources.
 
 ## Summary

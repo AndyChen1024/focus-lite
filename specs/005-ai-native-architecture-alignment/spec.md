@@ -18,7 +18,7 @@ When wording conflicts arise, read in this order:
 2. `AGENTS.md`
 3. `docs/ai/README.md`
 4. `docs/architecture/android-architecture-baseline.md`
-5. `docs/ai/spec-kit-workflow.md`
+5. `docs/ai/spec-workflow.md`
 6. this feature spec and its companion artifacts under `specs/005-ai-native-architecture-alignment/`
 
 `004-mvp-ux-refinement` remains a closed, implementation-frozen UX baseline.  

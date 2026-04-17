@@ -5,7 +5,7 @@
 Final implementation contract. This document is the implementation-time UX authority for `004-mvp-ux-refinement`.
 
 It is feature-scoped authority only.
-Global source priority still remains: product spec → `AGENTS.md` → `docs/ai/README.md` / `docs/ai/spec-kit-workflow.md` → `004` artifacts.
+Global source priority still remains: product spec → `AGENTS.md` → `docs/ai/README.md` / `docs/ai/spec-workflow.md` → `004` artifacts.
 
 No alternative structures, extra explanations, or additional user paths are allowed during implementation.
 

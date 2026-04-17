@@ -13,7 +13,7 @@ When wording conflicts arise, read in this order:
 
 1. `docs/专注一下App-MVP产品方案(PM版).md`
 2. `AGENTS.md`
-3. `docs/ai/spec-kit-workflow.md`
+3. `docs/ai/spec-workflow.md`
 4. this feature spec and its companion artifacts under `specs/004-mvp-ux-refinement/`
 
 This file preserves the finalized `004` lane as history.
